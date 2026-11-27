@@ -34,11 +34,24 @@ public class ReversiBoard extends Board {
                     // get neighbors
                     ArrayList<Tile> neighbors = getAdjecentTiles(tile);
                     for (Tile neighbor : neighbors) {
-                        Vector2 direction = neighbor.position.subtract(possition);
 
-                        // check if its valid with a raycast
-                        if (raycastForPlayer(possition, direction, owner)) {
-                            toReturn.add(tile);
+                        // neighbor is self
+                        if (neighbor.getOwner() == owner) {
+                            continue;
+
+                        // neighbor is empty
+                        } else if (neighbor.isEmpty()) {
+                            continue;
+
+                        // do raycast
+                        } else {
+                            Vector2 direction = neighbor.position.subtract(possition);
+                            Tile hit = raycast(possition, direction, new Player[] {owner, emptyTile});
+
+                            // self found with only opponent tiles in between
+                            if (hit.getOwner() == owner) {
+                                toReturn.add(tile);
+                            }
                         }
                     }
                 }
@@ -52,20 +65,19 @@ public class ReversiBoard extends Board {
      * 
      * @param position the position to start from
      * @param direction the direction the raycast travels in
-     * @param owner the owner that the raycast hits
+     * @param targets the targets that the raycast can hit
      * 
-     * @return true if it hit the player
+     * @return the tile it hit
      */
-    private boolean raycastForPlayer(Vector2 position, Vector2 direction, Player owner) {
+    private Tile raycast(Vector2 position, Vector2 direction, Player[] targets) {
+        Tile toReturn = null;
         // base cases
-        // TODO: hit empty
-
-        // TODO: hit player
+        // TODO: hit target
 
         // TODO: next hit is board edge
 
         // TODO: the raycast
-        return false;
+        return toReturn;
     }
     
     /**
