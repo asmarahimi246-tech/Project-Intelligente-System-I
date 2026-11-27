@@ -1,8 +1,6 @@
 package app.games.reversi.model;
 
 import java.util.ArrayList;
-import java.util.List;
-import java.util.Vector;
 
 import app.games.framework.components.Board;
 import app.games.framework.components.Tile;
@@ -23,24 +21,34 @@ public class ReversiBoard extends Board {
 
     @Override
     public ArrayList<Tile> getValidTilesToPlaceOn(Player owner) {
-        int width = dimensions.x();
-        int height = dimensions.y();
+        ArrayList<Tile> toReturn = new ArrayList<>();
 
-        for (int row = 0; row < width; row++) {
-            for (int col = 0; col < height; col++) {
+        for (int x = 0; x < dimensions.x(); x++) {
+            for (int y = 0; y < dimensions.y(); y++) {
+                Vector2 possition = new Vector2(x, y);
+                Tile tile = getByPos(possition);
+
                 // check if the tile is empty
-                if (board[row][col].isEmpty()) {
-                    // check if its valid with a raycast
+                if (tile.isEmpty()) {
 
+                    // get neighbors
+                    ArrayList<Tile> neighbors = getAdjecentTiles(tile);
+                    for (Tile neighbor : neighbors) {
+                        Vector2 direction = neighbor.position.subtract(possition);
 
+                        // check if its valid with a raycast
+                        if (raycastForPlayer(possition, direction, owner)) {
+                            toReturn.add(tile);
+                        }
+                    }
                 }
             }
         }
-        return null;
+        return toReturn;
     }
 
     /**
-     * Does a raycast starting from a specific position until it hits a pl ayer
+     * Does a recursive raycast starting from a specific position until it hits a pl ayer
      * 
      * @param position the position to start from
      * @param direction the direction the raycast travels in
@@ -49,6 +57,7 @@ public class ReversiBoard extends Board {
      * @return true if it hit the player
      */
     private boolean raycastForPlayer(Vector2 position, Vector2 direction, Player owner) {
+        // TODO: the raycast
         return false;
     }
     
@@ -60,9 +69,40 @@ public class ReversiBoard extends Board {
      * @param tile the tile to check
      * @return a list with adjecent tiles
      */
-    public Tile[] getAdjecentTiles(Tile tile) {
+    public ArrayList<Tile> getAdjecentTiles(Tile tile) {
         Vector2 possition = tile.getPosition();
-        Tile[][] board = null;
-        return null;
+
+        // get bounds
+        int minX = possition.x() - 1;
+        int maxX = possition.x() + 1;
+
+        int minY = possition.y() - 1;
+        int maxY = possition.y() + 1;
+
+        if (possition.x() == 0) {
+            minX = possition.x();
+        } else if (possition.x() == dimensions.x()) {
+            maxX = possition.x();
+        }
+
+        if (possition.y() == 0) {
+            minY = possition.y();
+        } else if (possition.y() == dimensions.y()) {
+            maxY = possition.y();
+        }
+
+        // get tiles
+        ArrayList<Tile>  adjacent = new ArrayList<>();
+
+        for (int x = minX; x <= maxX; x++) {
+            for (int y = minY; y <= maxY; y++) {
+                if (x != 0 || y != 0) {
+                    Vector2 possition2 = new Vector2(x, y);
+                    adjacent.add(getByPos(possition2));
+                }
+            }
+        }
+
+        return adjacent;
     }
 }
