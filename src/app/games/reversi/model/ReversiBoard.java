@@ -48,7 +48,7 @@ public class ReversiBoard extends Board {
     }
 
     /**
-     * Does a recursive raycast starting from a specific position until it hits a pl ayer
+     * Does a recursive raycast starting from a specific position until it hits a player or an empty tile
      * 
      * @param position the position to start from
      * @param direction the direction the raycast travels in
@@ -57,6 +57,13 @@ public class ReversiBoard extends Board {
      * @return true if it hit the player
      */
     private boolean raycastForPlayer(Vector2 position, Vector2 direction, Player owner) {
+        // base cases
+        // TODO: hit empty
+
+        // TODO: hit player
+
+        // TODO: next hit is board edge
+
         // TODO: the raycast
         return false;
     }
