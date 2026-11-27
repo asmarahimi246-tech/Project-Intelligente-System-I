@@ -6,6 +6,7 @@ import app.games.framework.exceptions.MatchNotFoundException;
 import app.games.framework.exceptions.TurnLimitExceededException;
 import app.games.framework.game.Game;
 import app.games.framework.game.GameState;
+import app.games.framework.game.mathComponents.Vector2;
 import app.games.framework.player.Player;
 import app.games.framework.player.PlayerState;
 import app.games.reversi.model.ReversiMove;
@@ -89,7 +90,7 @@ public class OnlineOpponent extends Player {
             int serverMove = Integer.parseInt(msg.getGameDetails().get("MOVE"));
 
             //TODO: server move to reversi move
-            ReversiMove move = new ReversiMove(serverMove/8, serverMove%8);
+            ReversiMove move = new ReversiMove(new Vector2(serverMove/8, serverMove%8));
 
             // process rge move
             game.procesMove(move);

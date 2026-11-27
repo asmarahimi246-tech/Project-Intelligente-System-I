@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import app.games.framework.game.mathComponents.Vector2;
 import app.games.framework.player.Player;
 import app.games.tictactoe.TicTacToeGame;
 import app.games.tictactoe.TicTacToePage;
@@ -85,8 +86,8 @@ public class TicTacToePageTest {
      */
     @Test
     void ownedSquaresShowXAndO() {
-        game.model.getBoard().getByPos(0, 0).setOwner(playerX);
-        game.model.getBoard().getByPos(2, 2).setOwner(playerO);
+        game.model.getBoard().getByPos(new Vector2(0, 0)).setOwner(playerX);
+        game.model.getBoard().getByPos(new Vector2(2, 2)).setOwner(playerO);
 
         page.createSwingUi();
 

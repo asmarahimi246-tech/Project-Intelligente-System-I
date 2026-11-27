@@ -48,7 +48,7 @@ public class OnlinePlayer extends Player {
 
             // send move
             if (move != null) {
-                int serverMove = move.row()*3 +move.column();
+                int serverMove = move.position().x()*3 +move.position().y();
                 client.sendCommand("move " + serverMove);
             }
 

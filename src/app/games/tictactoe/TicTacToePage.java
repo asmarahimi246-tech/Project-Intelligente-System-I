@@ -22,6 +22,7 @@ import app.games.framework.components.Board;
 import app.games.framework.game.Game;
 import app.games.framework.game.GamePage;
 import app.games.framework.game.GameState;
+import app.games.framework.game.mathComponents.Vector2;
 import app.games.framework.player.Player;
 
 /**
@@ -76,7 +77,7 @@ public class TicTacToePage extends Page implements GamePage {
 
                 Board board = game.model.getBoard();
 
-                if (!board.getByPos(row, col).isEmpty()) {
+                if (!board.getByPos(new Vector2(row, col)).isEmpty()) {
                     printInvalidMove();
                     return;
                 }
@@ -84,7 +85,7 @@ public class TicTacToePage extends Page implements GamePage {
                 acceptingMoves = false;
                 refreshBoard();
 
-                TicTacToeMove move = new TicTacToeMove(row, col);
+                TicTacToeMove move = new TicTacToeMove(new Vector2(row, col));
                 moves.offer(move);
             });
 
@@ -102,7 +103,7 @@ public class TicTacToePage extends Page implements GamePage {
 
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 3; col++) {
-                Player owner = board.getByPos(row, col).getOwner();
+                Player owner = board.getByPos(new Vector2(row, col)).getOwner();
 
                 if (owner == null) {
                     buttons[row][col].setText("");
@@ -159,7 +160,7 @@ public class TicTacToePage extends Page implements GamePage {
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 3; col++) {
                 // get the owner of a tile
-                Player owner = board.getByPos(row, col).getOwner();
+                Player owner = board.getByPos(new Vector2(row, col)).getOwner();
 
                 // add spacer
                 if (col != 0) {
@@ -238,7 +239,7 @@ public class TicTacToePage extends Page implements GamePage {
         int col = index % 3;
 
 
-        return new TicTacToeMove(row, col);
+        return new TicTacToeMove(new Vector2(row, col));
     }
 
     @Override

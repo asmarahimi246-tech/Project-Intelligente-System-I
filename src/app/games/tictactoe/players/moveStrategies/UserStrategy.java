@@ -30,7 +30,7 @@ public class UserStrategy implements MoveSrategy {
 
         // request input from the page
         // and check if its valid
-        while (toReturn == null || !board.getByPos(toReturn.row(), toReturn.column()).isEmpty()){
+        while (toReturn == null || !board.getByPos(toReturn.position()).isEmpty()){
             toReturn = page.requestMove();
 
             // return null if its the closing move
@@ -38,7 +38,7 @@ public class UserStrategy implements MoveSrategy {
             // TODO: can probably be better
             // maybe in a way where it exits this
             // with a notify
-            if (toReturn.row() == -1) {
+            if (toReturn.position().x() == -1) {
                 return null;
             }
         }

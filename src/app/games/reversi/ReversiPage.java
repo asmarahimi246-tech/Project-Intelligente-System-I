@@ -10,6 +10,7 @@ import app.util.cliInputFields.CLIIntegerField;
 import app.games.framework.components.Board;
 import app.games.framework.game.Game;
 import app.games.framework.game.GamePage;
+import app.games.framework.game.mathComponents.Vector2;
 import app.games.framework.player.Player;
 
 
@@ -33,7 +34,8 @@ public class ReversiPage extends Page implements GamePage {
 
         for (int row = 0; row < 8; row++) {
             for (int col = 0; col < 8; col++) {
-                Player owner = board.getByPos(row, col).getOwner();
+                Vector2 position = new Vector2(row, col);
+                Player owner = board.getByPos(position).getOwner();
 
                 if (col != 0) {
                     toPrint += "|";
@@ -138,7 +140,7 @@ public class ReversiPage extends Page implements GamePage {
         int row = index / 8;
         int col = index % 8;
 
-
-        return new ReversiMove(row, col);
+        Vector2 position = new Vector2(row, col);
+        return new ReversiMove(position);
     }
 }

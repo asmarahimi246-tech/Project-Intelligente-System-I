@@ -6,6 +6,7 @@ import app.games.framework.exceptions.MatchNotFoundException;
 import app.games.framework.exceptions.TurnLimitExceededException;
 import app.games.framework.game.Game;
 import app.games.framework.game.GameState;
+import app.games.framework.game.mathComponents.Vector2;
 import app.games.framework.player.Player;
 import app.games.framework.player.PlayerState;
 import app.games.tictactoe.model.TicTacToeMove;
@@ -89,7 +90,7 @@ public class OnlineOpponent extends Player {
             Logger.logDebug(msg.toString());
             int serverMove = Integer.parseInt(msg.getGameDetails().get("MOVE"));
 
-            TicTacToeMove move = new TicTacToeMove(serverMove/3, serverMove%3);
+            TicTacToeMove move = new TicTacToeMove(new Vector2(serverMove/3, serverMove%3));
 
             // process rge move
             game.procesMove(move);

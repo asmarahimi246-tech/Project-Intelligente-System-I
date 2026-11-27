@@ -7,6 +7,7 @@ import javax.swing.SwingUtilities;
 import app.games.framework.exceptions.InvalidMoveException;
 import app.games.framework.game.Game;
 import app.games.framework.game.GameState;
+import app.games.framework.game.mathComponents.Vector2;
 import app.games.framework.move.Move;
 import app.games.framework.player.Player;
 import app.games.reversi.model.ReversiModel;
@@ -56,12 +57,12 @@ public class ReversiGame extends Game {
     public void run() {
         // sets the starting position of the board with 4 symbols in the middle
         model.setCurrentPlayer(players.get(1));
-        model.placeMove(new ReversiMove(3, 3));
-        model.placeMove(new ReversiMove(4, 4));
+        model.placeMove(new ReversiMove(new Vector2(3, 3)));
+        model.placeMove(new ReversiMove(new Vector2(4, 4)));
 
         model.setCurrentPlayer(players.get(0));
-        model.placeMove(new ReversiMove(3, 4));
-        model.placeMove(new ReversiMove(4, 3));
+        model.placeMove(new ReversiMove(new Vector2(3, 4)));
+        model.placeMove(new ReversiMove(new Vector2(4, 3)));
 
         // game loop
         while (state.getStatus() == GameState.States.IN_PROGRESS | state.getStatus() == GameState.States.FORFEITED) {

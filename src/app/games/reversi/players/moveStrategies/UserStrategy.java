@@ -1,6 +1,7 @@
 package app.games.reversi.players.moveStrategies;
 
 import app.games.framework.components.Board;
+import app.games.framework.game.mathComponents.Vector2;
 import app.games.framework.move.Move;
 import app.games.framework.move.MoveSrategy;
 import app.games.framework.player.Player;
@@ -27,10 +28,11 @@ public class UserStrategy implements MoveSrategy {
     public Move getMove(Board board, Player player) {
         ReversiMove toReturn = null;
 
-        while (toReturn == null || !board.getByPos(toReturn.row(), toReturn.column()).isEmpty()){
+
+        while (toReturn == null || !board.getByPos(toReturn.position()).isEmpty()){
             toReturn = page.requestMove();
 
-            if (toReturn.row() == -1) {
+            if (toReturn.position().x() == -1) {
                 return null;
             }
         }
