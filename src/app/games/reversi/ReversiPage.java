@@ -168,6 +168,12 @@ public class ReversiPage extends Page implements GamePage {
             return;
         }
 
+        SwingUtilities.invokeLater(() -> {
+            acceptingMoves = false;
+            refreshBoard();
+            JOptionPane.showMessageDialog(App.getApplicationFrame(), message);
+        });
+
     }
 
     @Override
