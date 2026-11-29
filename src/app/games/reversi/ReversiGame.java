@@ -110,20 +110,9 @@ public class ReversiGame extends Game {
 
     @Override
     public void procesMove(Move move) {
-        if (move instanceof TicTacToeMove) {
+        if (move instanceof ReversiMove) {
             try {
-                //model.placeMove((TicTacToeMove) move);
-
-                // check for win
-                //if (model.checkForWin()) {
-                //    state = GameState.playerWon(model.getCurrentPlayer());
-                //}
-
-                // check for draw
-                //if (moves >= 9) {
-                //    state = GameState.draw();
-                //}
-                
+                model.placeMove((ReversiMove) move);
             } catch (InvalidMoveException e) {
                 state = GameState.failed(e);
             }
