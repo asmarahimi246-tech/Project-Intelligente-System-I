@@ -6,6 +6,7 @@ import app.games.framework.components.Board;
 import app.games.framework.components.Tile;
 import app.games.framework.game.mathComponents.Vector2;
 import app.games.framework.player.Player;
+import app.util.Logger;
 
 /**
  * ReversiBoard
@@ -46,11 +47,14 @@ public class ReversiBoard extends Board {
                         // do raycast
                         } else {
                             Vector2 direction = neighbor.position.subtract(possition);
-                            Tile hit = raycast(possition, direction, new Player[] {owner, emptyTile});
+                            Tile hit = raycast(neighbor.position, direction, new Player[] {owner, emptyTile});
 
                             // self found with only opponent tiles in between
-                            if (hit.getOwner() == owner) {
-                                toReturn.add(tile);
+                            if (tile != null) {
+                                if (hit.getOwner() == owner) {
+                                    Logger.logDebug("owner found");
+                                    toReturn.add(tile);
+                                }
                             }
                         }
                     }
@@ -70,14 +74,28 @@ public class ReversiBoard extends Board {
      * @return the tile it hit
      */
     private Tile raycast(Vector2 position, Vector2 direction, Player[] targets) {
-        Tile toReturn = null;
+        Logger.logDebug("pos=" + position.toString() + ", dir=" + direction.toString());
         // base cases
-        // TODO: hit target
+        // hit target
+        for (Player target : targets) {
+            Tile tile = getByPos(position);
+            if (tile.getOwner() == target) {
+                Logger.logDebug("return tile pos=" + position.toString());
+                return tile;
+            }
+        }
 
-        // TODO: next hit is board edge
+        // next hit is board edge
+        int nextX = position.x() + direction.x();
+        int nextY = position.y() + direction.y();
 
-        // TODO: the raycast
-        return toReturn;
+        if (nextX < 0 || nextX >= dimensions.x() || nextY < 0 || nextY >= dimensions.y()) {
+            Logger.logDebug("return null");
+            return null;
+        }
+
+        // continue the raycast
+        return raycast(position.add(direction), direction, targets);
     }
     
     /**
@@ -100,13 +118,13 @@ public class ReversiBoard extends Board {
 
         if (possition.x() == 0) {
             minX = possition.x();
-        } else if (possition.x() == dimensions.x()) {
+        } else if (possition.x() == dimensions.x() - 1) {
             maxX = possition.x();
         }
 
         if (possition.y() == 0) {
             minY = possition.y();
-        } else if (possition.y() == dimensions.y()) {
+        } else if (possition.y() == dimensions.y() - 1) {
             maxY = possition.y();
         }
 

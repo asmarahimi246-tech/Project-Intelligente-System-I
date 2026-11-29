@@ -2,7 +2,6 @@ package games.tictactoe.AI;
 
 import app.games.framework.components.Board;
 import app.games.framework.game.mathComponents.Vector2;
-import app.games.framework.move.MoveSrategy;
 import app.games.tictactoe.model.TicTacToeMove;
 import app.games.tictactoe.players.LocalPlayer;
 import app.games.tictactoe.players.moveStrategies.AggresiveAIStrategy;

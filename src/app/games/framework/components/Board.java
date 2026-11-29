@@ -12,6 +12,7 @@ import app.games.framework.player.Player;
 public class Board {
     protected Tile[][] board = null;
     public Vector2 dimensions;
+    protected Player emptyTile = null;
 
     /**
      * Creates a board an initializes the tiles

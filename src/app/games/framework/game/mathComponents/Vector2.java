@@ -11,6 +11,11 @@ public record Vector2(int x, int y) {
     /** The zero vector, {@code (0, 0)}. */
     public static final Vector2 ZERO = new Vector2(0, 0);
 
+    @Override
+    public final String toString() {
+        return "[" + x + "|" + y + "]";
+    }
+
     /**
      * Returns the sum of this vector and another vector.
      *
