@@ -3,7 +3,6 @@ package app.games.reversi.players;
 import javax.naming.TimeLimitExceededException;
 
 import app.games.framework.exceptions.MatchNotFoundException;
-import app.games.framework.exceptions.TurnLimitExceededException;
 import app.games.framework.game.Game;
 import app.games.framework.game.GameState;
 import app.games.framework.game.mathComponents.Vector2;
@@ -88,6 +87,10 @@ public class OnlineOpponent extends Player {
 
             Logger.logDebug(msg.toString());
             int serverMove = Integer.parseInt(msg.getGameDetails().get("MOVE"));
+
+            if(serverMove < 0 || serverMove >= 64){
+                throw new IllegalArgumentException("Invalid Reversi server move: " + serverMove);
+            }
 
             //TODO: server move to reversi move
             ReversiMove move = new ReversiMove(new Vector2(serverMove/8, serverMove%8));
