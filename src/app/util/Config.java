@@ -66,7 +66,7 @@ public class Config {
     /** The default timout in miliseconds */
     public static final long DEFAULT_TIMEOUT = 10000;
     /** The turnlimit in miliseconds */
-    public static final long ONLINE_TURNLIMIT = 5000;
+    public static final long ONLINE_TURNLIMIT = 5000000;
     /** The turnlimit in miliseconds */
     public static final long TOURNAMENT_TURNLIMIT = 5000;
     /** How long to wait for a match in miliseconds */
