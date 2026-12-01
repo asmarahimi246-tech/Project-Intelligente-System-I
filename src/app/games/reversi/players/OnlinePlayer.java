@@ -9,6 +9,7 @@ import app.games.framework.player.Player;
 import app.games.framework.player.PlayerState;
 import app.games.reversi.ReversiGame;
 import app.games.reversi.model.ReversiMove;
+import app.games.framework.game.mathComponents.Vector2;
 import app.network.Client;
 import app.network.MessageAddon;
 import app.network.MessageSubtype;
