@@ -235,12 +235,24 @@ public abstract class GameBuilder<G extends Game, B extends GameBuilder<G, B>> {
             if (Config.DEBUG) {
                 socket = new Socket("localhost", Config.LOCALPORT);
             } else {
-                socket = new Socket(Config.ONLINEIP, Config.ONLINEPORT);
+                if (Config.ONLINEIP == null) {
+                    throw new IllegalStateException(
+                            "ONLINEIP is niet ingesteld in Config.java"
+                    );
+                }
+                socket = new Socket(
+                        Config.ONLINEIP,
+                        Config.ONLINEPORT
+                );
             }
             client = new Client(socket);
         } catch (Exception e) {
             // TODO: handle exception
-            return;
+            throw new IllegalStateException(
+                    "Kan geen verbinding maken met de gameserver. " +
+                            "Controleer het IP-adres en de poort.",
+                    e
+            );
         }
     }
 }

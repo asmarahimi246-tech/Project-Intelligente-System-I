@@ -2,26 +2,85 @@ package app.games.reversi.model;
 
 import app.games.framework.components.Board;
 import app.games.framework.exceptions.InvalidMoveException;
-import app.games.framework.game.mathComponents.Vector2;
 import app.games.framework.player.Player;
 import app.util.Logger;
-import java.util.function.BiPredicate;
 
+import java.util.ArrayList;
+import java.util.List;
 /**
  *
  */
 public class ReversiModel {
     private Player currentPlayer;
-    private ReversiBoard board = new ReversiBoard();
-    private BiPredicate<Board, Vector2> isCurrentPlayer = (board, position) -> (!board.getByPos(position).isEmpty()) && (board.getByPos(position).getOwner() == currentPlayer);
+    private Board board = new Board(8, 8);   private final List<Player> players = new ArrayList<>();
+
+    // Alle acht mogelijke richtingen
+    private static final int[][] DIRECTIONS = {
+            {-1, -1}, {-1, 0}, {-1, 1},
+            {0, -1},           {0, 1},
+            {1, -1},  {1, 0},  {1, 1}
+    };
 
     /**
      * Gets the board
      *
      * @return the board
      */
-    public ReversiBoard getBoard() {
+    public Board getBoard() {
         return board;
+    }
+    // Controleert of een positie binnen het bord valt
+    private boolean isInsideBoard(int row, int col) {
+        return row >= 0 && row < 8 && col >= 0 && col < 8;
+    }
+
+    // Controleert of de speler een geldige zet kan doen
+    public boolean isValidMove(int row, int col) {
+        return isValidMove(row, col, currentPlayer);
+    }
+
+    private boolean isValidMove(int row, int col, Player player) {
+        if (player == null || !isInsideBoard(row, col)) {
+            return false;
+        }
+
+        if (!board.getByPos(row, col).isEmpty()) {
+            return false;
+        }
+
+        return !getCapturedTiles(row, col, player).isEmpty();
+    }
+
+    // Zoekt alle stenen die door een zet worden ingesloten
+    private List<int[]> getCapturedTiles(int row, int col, Player player) {
+        List<int[]> captured = new ArrayList<>();
+
+        for (int[] direction : DIRECTIONS) {
+            int r = row + direction[0];
+            int c = col + direction[1];
+
+            List<int[]> line = new ArrayList<>();
+
+            while (isInsideBoard(r, c)
+                    && !board.getByPos(r, c).isEmpty()) {
+
+                Player owner = board.getByPos(r, c).getOwner();
+
+                if (owner == player) {
+                    if (!line.isEmpty()) {
+                        captured.addAll(line);
+                    }
+                    break;
+                }
+
+                line.add(new int[]{r, c});
+
+                r += direction[0];
+                c += direction[1];
+            }
+        }
+
+        return captured;
     }
 
     /**
@@ -31,13 +90,46 @@ public class ReversiModel {
      * @throws InvalidMoveException when the move is invalid
      */
     public void placeMove(ReversiMove move) throws InvalidMoveException {
-        if (board.getByPos(move.position()).isEmpty()) {
-            board.getByPos(move.position()).setOwner(currentPlayer);
+        if (board.getByPos(move.row(), move.column()).isEmpty()) {
+            board.getByPos(move.row(), move.column()).setOwner(currentPlayer);
         } else {
-            throw new InvalidMoveException("invalid move (tile not empty): " + move.position().x() + "," + move.position().y());
+            throw new InvalidMoveException("invalid move (tile not empty): " + move.row() + "," + move.column());
         }
     }
 
+    // Controleert of een speler nog geldige zetten heeft
+    public boolean hasValidMoves(Player player) {
+        for (int row = 0; row < 8; row++) {
+            for (int col = 0; col < 8; col++) {
+                if (isValidMove(row, col, player)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    // Controleert of het spel afgelopen is
+    public boolean isGameOver() {
+        if (players.size() < 2) {
+            return false;
+        }
+
+        return !hasValidMoves(players.get(0))
+                && !hasValidMoves(players.get(1));
+    }
+
+
+    // Initialiseert de vier middelste stenen
+    public void initializeBoard(Player firstPlayer, Player secondPlayer) {
+        board = new Board(8, 8);
+
+        board.getByPos(3, 3).setOwner(secondPlayer);
+        board.getByPos(4, 4).setOwner(secondPlayer);
+        board.getByPos(3, 4).setOwner(firstPlayer);
+        board.getByPos(4, 3).setOwner(firstPlayer);
+    }
     /**
      * Gets the player whos turn it is
      *
@@ -70,7 +162,7 @@ public class ReversiModel {
      *
      * @param toSet the board to set it to
      */
-    public void setBoard(ReversiBoard toSet) {
+    public void setBoard(Board toSet) {
         board = toSet;
     }
 }
