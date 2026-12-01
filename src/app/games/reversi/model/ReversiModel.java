@@ -2,17 +2,21 @@ package app.games.reversi.model;
 
 import app.games.framework.components.Board;
 import app.games.framework.exceptions.InvalidMoveException;
+import app.games.framework.game.mathComponents.Vector2;
 import app.games.framework.player.Player;
 import app.util.Logger;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiPredicate;
+
 /**
  *
  */
 public class ReversiModel {
     private Player currentPlayer;
-    private Board board = new Board(8, 8);   private final List<Player> players = new ArrayList<>();
+    Board board = new Board(new Vector2(8, 8));   private final List<Player> players = new ArrayList<>();
+    private BiPredicate<Board, Vector2> isCurrentPlayer = (board, position) -> (!board.getByPos(position).isEmpty()) && (board.getByPos(position).getOwner() == currentPlayer);
 
     // Alle acht mogelijke richtingen
     private static final int[][] DIRECTIONS = {
@@ -44,7 +48,7 @@ public class ReversiModel {
             return false;
         }
 
-        if (!board.getByPos(row, col).isEmpty()) {
+        if (!board.getByPos(new Vector2(row, col)).isEmpty()) {
             return false;
         }
 
@@ -62,9 +66,9 @@ public class ReversiModel {
             List<int[]> line = new ArrayList<>();
 
             while (isInsideBoard(r, c)
-                    && !board.getByPos(r, c).isEmpty()) {
+                    && !board.getByPos(new Vector2(r, c)).isEmpty()) {
 
-                Player owner = board.getByPos(r, c).getOwner();
+                Player owner = board.getByPos(new Vector2(r, c)).getOwner();
 
                 if (owner == player) {
                     if (!line.isEmpty()) {
@@ -90,10 +94,12 @@ public class ReversiModel {
      * @throws InvalidMoveException when the move is invalid
      */
     public void placeMove(ReversiMove move) throws InvalidMoveException {
-        if (board.getByPos(move.row(), move.column()).isEmpty()) {
-            board.getByPos(move.row(), move.column()).setOwner(currentPlayer);
+        Vector2 position = move.position();
+
+        if (board.getByPos(position).isEmpty()) {
+            board.getByPos(position).setOwner(currentPlayer);
         } else {
-            throw new InvalidMoveException("invalid move (tile not empty): " + move.row() + "," + move.column());
+            throw new InvalidMoveException("invalid move (tile not empty): " + position);
         }
     }
 
@@ -123,12 +129,12 @@ public class ReversiModel {
 
     // Initialiseert de vier middelste stenen
     public void initializeBoard(Player firstPlayer, Player secondPlayer) {
-        board = new Board(8, 8);
+        board = new Board(new Vector2(8, 8));
 
-        board.getByPos(3, 3).setOwner(secondPlayer);
-        board.getByPos(4, 4).setOwner(secondPlayer);
-        board.getByPos(3, 4).setOwner(firstPlayer);
-        board.getByPos(4, 3).setOwner(firstPlayer);
+        board.getByPos(new Vector2(3, 3)).setOwner(secondPlayer);
+        board.getByPos(new Vector2(4, 4)).setOwner(secondPlayer);
+        board.getByPos(new Vector2(3, 4)).setOwner(firstPlayer);
+        board.getByPos(new Vector2(4, 3)).setOwner(firstPlayer);
     }
     /**
      * Gets the player whos turn it is

@@ -6,6 +6,7 @@ import app.games.framework.exceptions.MatchNotFoundException;
 import app.games.framework.exceptions.TurnLimitExceededException;
 import app.games.framework.game.Game;
 import app.games.framework.game.GameState;
+import app.games.framework.game.mathComponents.Vector2;
 import app.games.framework.player.Player;
 import app.games.framework.player.PlayerState;
 import app.games.tictactoe.model.TicTacToeMove;
@@ -123,8 +124,7 @@ public class OnlineOpponent extends Player {
             );
 
             ReversiMove move = new ReversiMove(
-                    serverMove / 8,
-                    serverMove % 8
+                    new Vector2(serverMove / 8, serverMove % 8)
             );
 
             Logger.logDebug("PROCESSING OPPONENT MOVE");

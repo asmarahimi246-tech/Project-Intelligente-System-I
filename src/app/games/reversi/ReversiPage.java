@@ -14,6 +14,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JButton;
 
 import app.App;
+import app.games.framework.game.mathComponents.Vector2;
 import app.games.reversi.model.ReversiMove;
 import app.uiPages.context.Page;
 import app.util.Config;
@@ -71,7 +72,7 @@ public class ReversiPage extends Page implements GamePage {
 
                 Board board = game.model.getBoard();
 
-                if (!board.getByPos(row, col).isEmpty()) {
+                if (!board.getByPos(new Vector2(row, col)).isEmpty()) {
                     printInvalidMove();
                     return;
                 }
@@ -79,7 +80,7 @@ public class ReversiPage extends Page implements GamePage {
                 acceptingMoves = false;
                 refreshBoard();
 
-                moves.offer(new ReversiMove(row, col));
+                moves.offer(new ReversiMove(new Vector2(row, col)));
             });
 
             add(button);
@@ -96,7 +97,7 @@ public class ReversiPage extends Page implements GamePage {
 
         for (int row = 0; row < 8; row++) {
             for (int col = 0; col < 8; col++) {
-                Player owner = board.getByPos(row, col).getOwner();
+                Player owner = board.getByPos(new Vector2(row, col)).getOwner();
 
                 if (owner == null) {
                     buttons[row][col].setText("");
@@ -131,7 +132,7 @@ public class ReversiPage extends Page implements GamePage {
 
         for (int row = 0; row < 8; row++) {
             for (int col = 0; col < 8; col++) {
-                Player owner = board.getByPos(row, col).getOwner();
+                Player owner = board.getByPos(new Vector2(row, col)).getOwner();
 
                 if (col != 0) {
                     toPrint += "|";
@@ -245,6 +246,6 @@ public class ReversiPage extends Page implements GamePage {
         int col = index % 8;
 
 
-        return new ReversiMove(row, col);
+        return new ReversiMove(new Vector2(row, col));
     }
 }
