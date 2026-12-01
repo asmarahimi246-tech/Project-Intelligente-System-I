@@ -132,7 +132,7 @@ public class ReversiPage extends Page implements GamePage {
         CLIIntegerField xfield = new CLIIntegerField.Builder(scanner, "Something went wrong.")
                 .max(64)
                 .min(1)
-                .defaultInput(1)
+                .defaultInput(0)
                 .build();
         int number = xfield.getInput();
 
