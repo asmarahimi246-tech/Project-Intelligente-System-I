@@ -115,6 +115,10 @@ public class ReversiGame extends Game {
             try {
                 model.placeMove((ReversiMove) move);
 
+                System.out.println("score:");
+                System.out.println(players.get(0).getName() + ": " + model.getScore(players.get(0)));
+                System.out.println(players.get(1).getName() + ": " + model.getScore(players.get(1)));
+
                 // check if the game is over
                 if (model.isGameOver()) {
                     // de rest komt later
