@@ -3,7 +3,7 @@ package app.games.tictactoe.players;
 import javax.naming.TimeLimitExceededException;
 
 import app.games.framework.exceptions.MatchNotFoundException;
-import app.games.framework.exceptions.TurnLimitExceededException;
+//import app.games.framework.exceptions.TurnLimitExceededException;
 import app.games.framework.game.Game;
 import app.games.framework.game.GameState;
 import app.games.framework.player.Player;
@@ -15,7 +15,7 @@ import app.network.MessageSubtype;
 import app.network.ServerMessage;
 import app.util.Config;
 import app.util.Logger;
-import app.games.reversi.model.ReversiMove;
+
 /**
  * OnlineOpponent
  * 
@@ -42,102 +42,64 @@ public class OnlineOpponent extends Player {
      * @throws MatchNotFoundException
      */
     public void waitForMatch() throws MatchNotFoundException {
+        // wait for match
+        ServerMessage msg;
         try {
-            ServerMessage msg = client.getSvrMessageBySubTypeAndOptionalAddon(
-                    MessageSubtype.GAME,
-                    MessageAddon.MATCH,
-                    Config.MATCH_TIMEOUT
-            );
+            msg = client.getSvrMessageBySubTypeAndOptionalAddon(MessageSubtype.GAME, MessageAddon.MATCH, Config.MATCH_TIMEOUT);
+            Logger.logDebug(msg.toString());
 
-            if (msg == null) {
-                throw new MatchNotFoundException();
-            }
-
-            // The name of the remote opponent.
+            // get the opponent name
             super.name = msg.getGameDetails().get("OPPONENT");
+            Logger.logDebug("opponent = " + name);
 
+            // check if the opponent is first
             String toMove = msg.getGameDetails().get("PLAYERTOMOVE");
-
-            Logger.logDebug("MY CLIENT NAME = " + client.getName());
-            Logger.logDebug("OPPONENT NAME = " + super.name);
-            Logger.logDebug("PLAYER TO MOVE = " + toMove);
-
-            // Determine who starts.
-            isFirst = toMove != null
-                    && toMove.equalsIgnoreCase(super.name);
-
-            Logger.logDebug(
-                    isFirst ? "Opponent starts" : "Player starts"
-            );
-
-            super.state = PlayerState.INITIALIZED;
-
+            Logger.logDebug("player to move = " + toMove);
+            if (toMove.equalsIgnoreCase(super.name)) {
+                Logger.logDebug("opponent starts");
+                isFirst = true;
+            } else {
+                Logger.logDebug("player starts");
+                isFirst = false;
+            }
         } catch (TimeLimitExceededException e) {
-            throw new MatchNotFoundException();
+            MatchNotFoundException error = new MatchNotFoundException();
+            throw error;
         }
+
+        super.state = PlayerState.INITIALIZED;
     }
 
     @Override
     public void doMove(Game game) {
-        Logger.logDebug("OPPONENT MOVE STARTED");
-        Logger.logDebug("EXPECTED OPPONENT = " + super.name);
-        Logger.logDebug("TURN LIMIT = " + game.turnLimit);
+        Logger.logDebug("opponent move");
+        Logger.logDebug(name);
 
+        // get the move
+        ServerMessage msg;
         try {
-            long deadline = System.currentTimeMillis() + game.turnLimit;
+            msg = client.getSvrMessageBySubTypeAndOptionalAddon(MessageSubtype.GAME, MessageAddon.MOVE, game.turnLimit);
 
-            ServerMessage msg;
+            while (!msg.getGameDetails().get("PLAYER").equalsIgnoreCase(super.name)) {
+                Logger.logDebug("key = " + msg.getGameDetails().get("PLAYER"));
 
-            while (true) {
-                long remaining = deadline - System.currentTimeMillis();
-
-                Logger.logDebug("WAITING FOR MOVE, REMAINING = " + remaining);
-
-                if (remaining <= 0) {
-                    throw new TimeLimitExceededException();
-                }
-
-                msg = client.getSvrMessageBySubTypeAndOptionalAddon(
-                        MessageSubtype.GAME,
-                        MessageAddon.MOVE,
-                        remaining
-                );
-
-                Logger.logDebug("RECEIVED MESSAGE = " + msg);
-
-                if (msg == null) {
-                    throw new TimeLimitExceededException();
-                }
-
-                String player = msg.getGameDetails().get("PLAYER");
-
-                Logger.logDebug("RECEIVED PLAYER = " + player);
-
-                if (player != null && player.equalsIgnoreCase(super.name)) {
-                    break;
-                }
+                msg = client.getSvrMessageBySubTypeAndOptionalAddon(MessageSubtype.GAME, MessageAddon.MOVE, game.turnLimit);
             }
 
-            int serverMove = Integer.parseInt(
-                    msg.getGameDetails().get("MOVE")
-            );
+            Logger.logDebug(msg.toString());
+            int serverMove = Integer.parseInt(msg.getGameDetails().get("MOVE"));
 
-            ReversiMove move = new ReversiMove(
-                    serverMove / 8,
-                    serverMove % 8
-            );
+            TicTacToeMove move = new TicTacToeMove(serverMove/3, serverMove%3);
 
-            Logger.logDebug("PROCESSING OPPONENT MOVE");
-
+            // process rge move
             game.procesMove(move);
-
         } catch (TimeLimitExceededException e) {
             Logger.logDebug("Opponent did not give a move in time");
             game.state = GameState.forfeited(this);
         }
-
         super.state = PlayerState.EXECUTED_TURN;
     }
+
 
 
     /**
