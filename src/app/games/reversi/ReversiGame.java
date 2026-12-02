@@ -64,11 +64,11 @@ public class ReversiGame extends Game {
 
             // each player does a move
             for (Player player : players) {
-
-                // set the current player
                 model.setCurrentPlayer(player);
 
-
+                if (model.isGameOver()) {
+                    return;
+                }
 
                 if (!model.hasValidMoves(player)) {
                     Logger.logDebug(player.getName() + " has no valid moves, skipped turn");
@@ -96,7 +96,6 @@ public class ReversiGame extends Game {
                         break;
                 }
 
-
                 if (Config.SWING_SUPPORTED) {
                     SwingUtilities.invokeLater(() -> page.open());
                 } else {
@@ -123,9 +122,14 @@ public class ReversiGame extends Game {
                 System.out.println(players.get(0).getName() + ": " + model.getScore(players.get(0)));
                 System.out.println(players.get(1).getName() + ": " + model.getScore(players.get(1)));
 
-                // check if the game is over
                 if (model.isGameOver()) {
-                    // de rest komt later
+                    Player winner = model.getWinner();
+
+                    if (winner == null) {
+                        System.out.println("draw!");
+                    } else {
+                        System.out.println(winner.getName() + " wins!");
+                    }
                 }
 
             } catch (InvalidMoveException e) {

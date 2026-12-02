@@ -144,8 +144,37 @@ public class ReversiModel {
         return countScore;
     }
 
+    /**
+     * decides who the winner is
+     * @return
+     */
     public Player getWinner() {
+        Player player1 = players.get(0);
+        Player player2 = players.get(1);
 
+        int score1 = getScore(player1);
+        int score2 = getScore(player2);
+
+        if (score1 > score2) {
+            return player1;
+        } else if (score2 > score1) {
+            return player2;
+        }
+
+        return null;
+    }
+
+    public List<Vector2> getValidMoves(Player player) {
+        List<Vector2> validMovesList = new ArrayList<>();
+
+        for (int row = 0; row < 8; row++) {
+            for (int col = 0; col < 8; col++) {
+                if (isValidMove(row, col, player)) {
+                    validMovesList.add(new Vector2(row, col));
+                }
+            }
+        }
+        return validMovesList;
     }
 
     /**
