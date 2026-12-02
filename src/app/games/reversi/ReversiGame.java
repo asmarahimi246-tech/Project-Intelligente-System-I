@@ -109,6 +109,7 @@ public class ReversiGame extends Game {
         }
     }
 
+
     @Override
     public void procesMove(Move move) {
         if (move instanceof ReversiMove) {
