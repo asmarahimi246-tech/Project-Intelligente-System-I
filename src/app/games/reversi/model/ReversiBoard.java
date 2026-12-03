@@ -50,11 +50,13 @@ public class ReversiBoard extends Board {
                             Tile hit = raycast(neighbor.position, direction, new Player[] {owner, emptyTile});
 
                             // self found with only opponent tiles in between
-                            if (tile != null) {
+                            if (hit != null) {
                                 if (hit.getOwner() == owner) {
                                     Logger.logDebug("owner found");
                                     toReturn.add(tile);
                                 }
+                            } else {
+                                Logger.logDebug("null");
                             }
                         }
                     }

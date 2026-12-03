@@ -16,7 +16,7 @@ import java.util.function.BiPredicate;
 public class ReversiModel {
     private Player currentPlayer;
     private ReversiBoard board = new ReversiBoard();
-    private BiPredicate<Board, Vector2> isCurrentPlayer = (board, position) -> (!board.getByPos(position).isEmpty()) && (board.getByPos(position).getOwner() == currentPlayer);
+    //private BiPredicate<Board, Vector2> isCurrentPlayer = (board, position) -> (!board.getByPos(position).isEmpty()) && (board.getByPos(position).getOwner() == currentPlayer);
     private final List<Player> players = new ArrayList<>();
     private static final int[][] DIRECTIONS = {
             {-1, -1}, {-1, 0}, {-1, 1},
@@ -60,29 +60,33 @@ public class ReversiModel {
 
     /**
      * checks if a position is within the board
-     * @param row
-     * @param col
-     * @return
+     * 
+     * @param row row
+     * @param col col
+     * @return true if a possition is in the board
      */
     private boolean isInsideBoard(int row, int col) {
         return row >= 0 && row < 8 && col >= 0 && col < 8;
     }
 
     /**
+     * Checks if a move is valid
      *
-     * @param row
-     * @param col
-     * @return
+     * @param row row
+     * @param col col
+     * @return true if the move is valid
      */
     public boolean isValidMove(int row, int col) {
         return isValidMove(row, col, currentPlayer);
     }
 
     /**
-     * @param row
-     * @param col
-     * @param player
-     * @return
+     * Checks if a move is valid
+     * 
+     * @param row row
+     * @param col col
+     * @param player player
+     * @return true if the move is valid
      */
     private boolean isValidMove(int row, int col, Player player) {
         if (player == null || !isInsideBoard(row, col)) {
@@ -96,10 +100,13 @@ public class ReversiModel {
     }
 
     /**
-     * @param row
-     * @param col
-     * @param player
-     * @return
+     * Gets the tiles that are captured
+     * 
+     * @param row row
+     * @param col col
+     * @param player player
+     * 
+     * @return a list of capured tiles
      */
     private List<int[]> getCapturedTiles(int row, int col, Player player) {
         List<int[]> captured = new ArrayList<>();
@@ -129,6 +136,12 @@ public class ReversiModel {
         return captured;
     }
 
+    /**
+     * Gets the score of a player
+     * 
+     * @param player player
+     * @return the score
+     */
     public int getScore(Player player) {
         int countScore = 0;
 
@@ -146,7 +159,8 @@ public class ReversiModel {
 
     /**
      * decides who the winner is
-     * @return
+     * 
+     * @return the winning player
      */
     public Player getWinner() {
         Player player1 = players.get(0);
@@ -164,6 +178,13 @@ public class ReversiModel {
         return null;
     }
 
+    /**
+     * Gets a list of valid moves
+     * TODO: duplicate code in reversiBoard
+     * 
+     * @param player player
+     * @return a list of valid moves
+     */
     public List<Vector2> getValidMoves(Player player) {
         List<Vector2> validMovesList = new ArrayList<>();
 
@@ -179,8 +200,9 @@ public class ReversiModel {
 
     /**
      * checks for valid moves for the player
+     * 
      * @param player
-     * @return
+     * @return true if it has valid moves
      */
     public boolean hasValidMoves(Player player) {
         for (int row = 0; row < 8; row++) {
@@ -195,7 +217,8 @@ public class ReversiModel {
 
     /**
      * checks if the game is over
-     * @return
+     * 
+     * @return true if the game is over
      */
     public boolean isGameOver() {
         if (players.size() < 2) {
@@ -207,8 +230,9 @@ public class ReversiModel {
 
     /**
      * sets the 4 starting stones in the middle of the board
-     * @param player1
-     * @param player2
+     * 
+     * @param player1 1
+     * @param player2 2
      */
     public void initializeBoard(Player player1, Player player2) {
         board = new ReversiBoard();
