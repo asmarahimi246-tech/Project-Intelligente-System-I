@@ -49,6 +49,9 @@ public class OnlinePlayer extends Player {
                     this
             );
 
+            // process the move
+            game.procesMove(move);
+
             // send move
             if (move != null) {
                 // convert Reversi position to server position
@@ -63,8 +66,6 @@ public class OnlinePlayer extends Player {
                 //client.sendCommand("move " + serverMove);
             }
 
-            // process the move
-            game.procesMove(move);
             super.state = PlayerState.EXECUTED_TURN;
         } catch (TimeLimitExceededException e) {
             Logger.logDebug("Player did not give a move in time");
