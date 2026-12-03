@@ -64,11 +64,11 @@ public class Config {
     /** The team name */
     public static final String TEAM_NAME = "ITV2S2";
     /** The default timout in miliseconds */
-    public static final long DEFAULT_TIMEOUT = 10000;
+    public static final long DEFAULT_TIMEOUT = Integer.MAX_VALUE;
     /** The turnlimit in miliseconds */
-    public static final long ONLINE_TURNLIMIT = 500000;
+    public static final long ONLINE_TURNLIMIT = Integer.MAX_VALUE;
     /** The turnlimit in miliseconds */
-    public static final long TOURNAMENT_TURNLIMIT = 5000;
+    public static final long TOURNAMENT_TURNLIMIT = Integer.MAX_VALUE;
     /** How long to wait for a match in miliseconds */
-    public static final long MATCH_TIMEOUT = 30000;
+    public static final long MATCH_TIMEOUT = Integer.MAX_VALUE;
 }

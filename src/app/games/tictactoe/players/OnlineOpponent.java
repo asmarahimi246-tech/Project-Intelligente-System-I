@@ -19,9 +19,9 @@ import app.util.Logger;
 
 /**
  * OnlineOpponent
- * 
+ *
  * This player represents the opponent in an online game
- * 
+ *
  * Its here to read what the opponent does from the server
  */
 public class OnlineOpponent extends Player {
@@ -30,7 +30,7 @@ public class OnlineOpponent extends Player {
 
     /**
      * Makes a remote player
-     * 
+     *
      * @param client the server connection to use
      */
     public OnlineOpponent(Client client) {
@@ -39,7 +39,7 @@ public class OnlineOpponent extends Player {
 
     /**
      * Logs into the server
-     * 
+     *
      * @throws MatchNotFoundException
      */
     public void waitForMatch() throws MatchNotFoundException {
@@ -103,7 +103,7 @@ public class OnlineOpponent extends Player {
 
     /**
      * Checks if this player is first to move
-     * 
+     *
      * @return true if first to move
      */
     public boolean isFirst() {
