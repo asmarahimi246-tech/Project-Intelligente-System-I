@@ -51,6 +51,12 @@ public class GameSelectionPage extends Page {
         Button modeButton = new Button(event -> {manager.setCurrentPage(modePage);}, "Tic Tac Toe");
         options.add(modeButton);
 
+        // game builder button
+        ReversiBuilder reversiBuilder = new ReversiBuilder();
+        Page reversiModePage = new BasePage(new ModePage<ReversiGame,ReversiBuilder>(reversiBuilder));
+        Button reversiModeButton = new Button(event -> {manager.setCurrentPage(reversiModePage);}, "Reversi");
+        options.add(reversiModeButton);
+
         // make menu
         OptionMenu menu = new OptionMenu(options, "=== Game Selection ===");
         add(menu);
