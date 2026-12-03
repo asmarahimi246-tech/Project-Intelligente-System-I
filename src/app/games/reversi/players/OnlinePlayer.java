@@ -1,15 +1,18 @@
 package app.games.reversi.players;
 
+import java.util.ArrayList;
+
 import javax.naming.TimeLimitExceededException;
 
+import app.games.framework.components.Tile;
 import app.games.framework.game.Game;
 import app.games.framework.game.GameState;
 import app.games.framework.move.MoveSrategy;
 import app.games.framework.player.Player;
 import app.games.framework.player.PlayerState;
 import app.games.reversi.ReversiGame;
+import app.games.reversi.model.ReversiBoard;
 import app.games.reversi.model.ReversiMove;
-import app.games.framework.game.mathComponents.Vector2;
 import app.network.Client;
 import app.network.MessageAddon;
 import app.network.MessageSubtype;
@@ -44,16 +47,24 @@ public class OnlinePlayer extends Player {
             //TODO: scan terminal here
             ReversiGame reversiGame = (ReversiGame) game;
 
+            ReversiBoard board = reversiGame.model.getBoard();
+            ArrayList<Tile> valid = board.getValidTilesToPlaceOn(this);
+
             ReversiMove move = (ReversiMove) strategy.getMove(
                     reversiGame.model.getBoard(),
                     this
-            );
+                );
 
-            // process the move
-            game.procesMove(move);
+            while (!valid.contains(board.getByPos(move.position()))) {
+                move = (ReversiMove) strategy.getMove(
+                        reversiGame.model.getBoard(),
+                        this
+                    );
+            }
+
 
             // send move
-            if (move != null) {
+            if (valid.contains(board.getByPos(move.position()))) {
                 // convert Reversi position to server position
                 //Rversi board contains 8 row and 8 columns
                 int serverMove = move.position().x() * 8 + move.position().y();
@@ -65,6 +76,9 @@ public class OnlinePlayer extends Player {
                 //int serverMove =
                 //client.sendCommand("move " + serverMove);
             }
+
+            // process the move
+            game.procesMove(move);
 
             super.state = PlayerState.EXECUTED_TURN;
         } catch (TimeLimitExceededException e) {

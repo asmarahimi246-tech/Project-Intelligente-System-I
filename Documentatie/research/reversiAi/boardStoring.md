@@ -3,7 +3,7 @@ this is very difficult and might take some time
 
 example in java:
 
-```javascript
+```java
 /**
  * Bitboard
  */
