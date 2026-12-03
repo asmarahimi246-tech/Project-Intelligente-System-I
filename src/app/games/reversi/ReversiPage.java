@@ -17,7 +17,6 @@ import javax.swing.JButton;
 import app.App;
 import app.games.framework.game.mathComponents.Vector2;
 import app.games.reversi.model.ReversiMove;
-import app.games.reversi.players.LocalPlayer;
 import app.games.reversi.players.OnlineOpponent;
 import app.uiPages.context.Page;
 import app.util.Config;
@@ -245,6 +244,10 @@ public class ReversiPage extends Page implements GamePage {
      * @return a reversiMove
      */
     private ReversiMove cliInput() {
+
+        Board board = game.model.getBoard();
+        Player current = game.model.getCurrentPlayer();
+        ArrayList<Tile> valid = board.getValidTilesToPlaceOn(current);
 
         // get input
         System.out.println("give number (1-64)");

@@ -78,7 +78,7 @@ public final class GameState {
      * @return self
      */
     public static GameState draw() {
-        return new GameState(States.DRAW, null, null);
+        return new GameState(States.DRAW, "", null);
     }
 
     /**
@@ -98,7 +98,7 @@ public final class GameState {
      * @return self
      */
     public static GameState failed(Exception exception) {
-        return new GameState(States.FAIL, null, exception);
+        return new GameState(States.FAIL, "", exception);
     }
 
     /**

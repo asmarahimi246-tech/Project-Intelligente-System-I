@@ -176,26 +176,6 @@ public class ReversiModel {
     }
 
     /**
-     * Gets a list of valid moves
-     * TODO: duplicate code in reversiBoard
-     * 
-     * @param player player
-     * @return a list of valid moves
-     */
-    public List<Vector2> getValidMoves(Player player) {
-        List<Vector2> validMovesList = new ArrayList<>();
-
-        for (int row = 0; row < 8; row++) {
-            for (int col = 0; col < 8; col++) {
-                if (isValidMove(row, col, player)) {
-                    validMovesList.add(new Vector2(row, col));
-                }
-            }
-        }
-        return validMovesList;
-    }
-
-    /**
      * checks for valid moves for the player
      * 
      * @param player

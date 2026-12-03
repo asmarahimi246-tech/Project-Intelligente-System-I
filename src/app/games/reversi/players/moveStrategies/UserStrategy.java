@@ -1,7 +1,6 @@
 package app.games.reversi.players.moveStrategies;
 
 import app.games.framework.components.Board;
-import app.games.framework.game.mathComponents.Vector2;
 import app.games.framework.move.Move;
 import app.games.framework.move.MoveSrategy;
 import app.games.framework.player.Player;
