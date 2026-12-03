@@ -1,6 +1,5 @@
 package app.games.reversi.model;
 
-import app.games.framework.components.Board;
 import app.games.framework.components.Tile;
 import app.games.framework.exceptions.InvalidMoveException;
 import app.games.framework.game.mathComponents.Vector2;
@@ -8,7 +7,6 @@ import app.games.framework.player.Player;
 import app.util.Logger;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.BiPredicate;
 
 /**
  *
@@ -16,7 +14,6 @@ import java.util.function.BiPredicate;
 public class ReversiModel {
     private Player currentPlayer;
     private ReversiBoard board = new ReversiBoard();
-    //private BiPredicate<Board, Vector2> isCurrentPlayer = (board, position) -> (!board.getByPos(position).isEmpty()) && (board.getByPos(position).getOwner() == currentPlayer);
     private final List<Player> players = new ArrayList<>();
     private static final int[][] DIRECTIONS = {
             {-1, -1}, {-1, 0}, {-1, 1},
@@ -176,26 +173,6 @@ public class ReversiModel {
         }
 
         return null;
-    }
-
-    /**
-     * Gets a list of valid moves
-     * TODO: duplicate code in reversiBoard
-     * 
-     * @param player player
-     * @return a list of valid moves
-     */
-    public List<Vector2> getValidMoves(Player player) {
-        List<Vector2> validMovesList = new ArrayList<>();
-
-        for (int row = 0; row < 8; row++) {
-            for (int col = 0; col < 8; col++) {
-                if (isValidMove(row, col, player)) {
-                    validMovesList.add(new Vector2(row, col));
-                }
-            }
-        }
-        return validMovesList;
     }
 
     /**
