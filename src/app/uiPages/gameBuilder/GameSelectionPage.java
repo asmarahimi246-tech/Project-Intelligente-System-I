@@ -39,25 +39,37 @@ public class GameSelectionPage extends Page {
 
     @Override
     public void createSwingUi() {
-        // make buttons
         ArrayList<Button> options = new ArrayList<Button>();
 
-        // manager
         PageManager manager = PageManager.getInstance();
 
-        // game builder button
+        // Tic Tac Toe
         TicTacToeBuilder builder = new TicTacToeBuilder();
-        Page modePage = new BasePage(new ModePage<TicTacToeGame,TicTacToeBuilder>(builder));
-        Button modeButton = new Button(event -> {manager.setCurrentPage(modePage);}, "Tic Tac Toe");
+        Page modePage = new BasePage(
+                new ModePage<TicTacToeGame, TicTacToeBuilder>(builder)
+        );
+
+        Button modeButton = new Button(
+                event -> manager.setCurrentPage(modePage),
+                "Tic Tac Toe"
+        );
+
         options.add(modeButton);
 
-        // game builder button
+        // Reversi
         ReversiBuilder reversiBuilder = new ReversiBuilder();
-        Page reversiModePage = new BasePage(new ModePage<ReversiGame,ReversiBuilder>(reversiBuilder));
-        Button reversiModeButton = new Button(event -> {manager.setCurrentPage(reversiModePage);}, "Reversi");
-        options.add(reversiModeButton);
+        Page reversiModePage = new BasePage(
+                new ModePage<ReversiGame, ReversiBuilder>(reversiBuilder)
+        );
 
-        // make menu
+        Button reversiButton = new Button(
+                event -> manager.setCurrentPage(reversiModePage),
+                "Reversi"
+        );
+
+        options.add(reversiButton);
+
+        // Menu
         OptionMenu menu = new OptionMenu(options, "=== Game Selection ===");
         add(menu);
     }
