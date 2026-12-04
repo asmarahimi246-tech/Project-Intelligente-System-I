@@ -1,4 +1,4 @@
-package app.games.reversi.players.moveStrategies;
+package app.games.reversi.players.moveStrategies.reversiAi;
 
 import java.util.ArrayList;
 import java.util.Collections;
