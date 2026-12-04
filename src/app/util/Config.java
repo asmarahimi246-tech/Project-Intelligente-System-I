@@ -21,7 +21,7 @@ public class Config {
     /** Port used by the online server. */
     public static final int ONLINEPORT = 7789;
     /** Whether debug mode is enabled. */
-    public static final boolean DEBUG = true;
+    public static final boolean DEBUG = false;
 
     // swing
     /** Whether the Swing user interface is supported. */
@@ -66,11 +66,11 @@ public class Config {
     /** The team name */
     public static final String TEAM_NAME = "ITV2S2";
     /** The default timout in miliseconds */
-    public static final long DEFAULT_TIMEOUT = 30000;
+    public static final long DEFAULT_TIMEOUT = 60000;
     /** The turnlimit in miliseconds */
-    public static final long ONLINE_TURNLIMIT = 1000000;
+    public static final long ONLINE_TURNLIMIT = 600000;
     /** The turnlimit in miliseconds */
     public static final long TOURNAMENT_TURNLIMIT = 5000;
     /** How long to wait for a match in miliseconds */
-    public static final long MATCH_TIMEOUT = 360000;
+    public static final long MATCH_TIMEOUT = 180000;
 }
