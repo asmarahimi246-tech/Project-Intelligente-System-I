@@ -6,7 +6,6 @@ import app.games.framework.components.Board;
 import app.games.framework.components.Tile;
 import app.games.framework.game.mathComponents.Vector2;
 import app.games.framework.player.Player;
-import app.util.Logger;
 
 /**
  * ReversiBoard
@@ -52,11 +51,8 @@ public class ReversiBoard extends Board {
                             // self found with only opponent tiles in between
                             if (hit != null) {
                                 if (hit.getOwner() == owner) {
-                                    Logger.logDebug("owner found");
                                     toReturn.add(tile);
                                 }
-                            } else {
-                                Logger.logDebug("null");
                             }
                         }
                     }
@@ -76,13 +72,11 @@ public class ReversiBoard extends Board {
      * @return the tile it hit
      */
     private Tile raycast(Vector2 position, Vector2 direction, Player[] targets) {
-        Logger.logDebug("pos=" + position.toString() + ", dir=" + direction.toString());
         // base cases
         // hit target
         for (Player target : targets) {
             Tile tile = getByPos(position);
             if (tile.getOwner() == target) {
-                Logger.logDebug("return tile pos=" + position.toString());
                 return tile;
             }
         }
@@ -92,7 +86,6 @@ public class ReversiBoard extends Board {
         int nextY = position.y() + direction.y();
 
         if (nextX < 0 || nextX >= dimensions.x() || nextY < 0 || nextY >= dimensions.y()) {
-            Logger.logDebug("return null");
             return null;
         }
 

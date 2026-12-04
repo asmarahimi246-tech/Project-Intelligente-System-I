@@ -144,7 +144,7 @@ public class ReversiBuilder extends GameBuilder<ReversiGame, ReversiBuilder> {
 
     @Override
     protected ArrayList<Player> setupTournamentPlayers(ArrayList<Player> builtPlayers) {
-        return setupTournamentPlayers(builtPlayers);
+        return setupOnlinePlayers(builtPlayers);
     }
 
     @Override
@@ -175,19 +175,19 @@ public class ReversiBuilder extends GameBuilder<ReversiGame, ReversiBuilder> {
                         // generate name before build so its used in multiple games
                         player.setName(client.getName());
                         return player;
-                    }) //,
+                    }),
 //                    new PlayerOption<OnlinePlayer>("ai", () -> {
 //                        OnlinePlayer player = new OnlinePlayer(new ReversiAiStrategy(), client);
 //                        // generate name before build so its used in multiple games
 //                        player.setName(client.getName());
 //                        return player;
 //                    }),
-//                    new PlayerOption<OnlinePlayer>("random ai", () -> {
-//                        OnlinePlayer player = new OnlinePlayer(new RandomAiStrategy(), client);
-//                        // generate name before build so its used in multiple games
-//                        player.setName(client.getName());
-//                        return player;
-//                    })
+                    new PlayerOption<OnlinePlayer>("random ai", () -> {
+                        OnlinePlayer player = new OnlinePlayer(new RandomAiStrategy(), client);
+                        // generate name before build so its used in multiple games
+                        player.setName(client.getName());
+                        return player;
+                    })
             );
         }
         return toReturn;

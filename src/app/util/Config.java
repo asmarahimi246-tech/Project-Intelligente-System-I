@@ -4,6 +4,7 @@ import java.awt.Color;
 import java.awt.Font;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+
 import javax.swing.BorderFactory;
 import javax.swing.border.Border;
 
@@ -50,6 +51,7 @@ public class Config {
     /** Default font for Swing user interface */
     public static final Font MEDIUM_FONT = new Font("Arial", Font.BOLD, 30);
     
+
     // tic tac toe
     // TODO: in own config file
     /** Whether tic-tac-toe displays X and O symbols. */
@@ -64,11 +66,11 @@ public class Config {
     /** The team name */
     public static final String TEAM_NAME = "ITV2S2";
     /** The default timout in miliseconds */
-    public static final long DEFAULT_TIMEOUT = Integer.MAX_VALUE;
+    public static final long DEFAULT_TIMEOUT = 30000;
     /** The turnlimit in miliseconds */
-    public static final long ONLINE_TURNLIMIT = Integer.MAX_VALUE;
+    public static final long ONLINE_TURNLIMIT = 1000000;
     /** The turnlimit in miliseconds */
-    public static final long TOURNAMENT_TURNLIMIT = Integer.MAX_VALUE;
+    public static final long TOURNAMENT_TURNLIMIT = 5000;
     /** How long to wait for a match in miliseconds */
-    public static final long MATCH_TIMEOUT = Integer.MAX_VALUE;
+    public static final long MATCH_TIMEOUT = 360000;
 }
