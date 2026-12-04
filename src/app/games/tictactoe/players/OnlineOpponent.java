@@ -1,15 +1,26 @@
 package app.games.tictactoe.players;
 
+import javax.naming.TimeLimitExceededException;
+
+import app.games.framework.exceptions.MatchNotFoundException;
 import app.games.framework.game.Game;
+import app.games.framework.game.GameState;
+import app.games.framework.game.mathComponents.Vector2;
 import app.games.framework.player.Player;
 import app.games.framework.player.PlayerState;
+import app.games.tictactoe.model.TicTacToeMove;
 import app.network.Client;
+import app.network.MessageAddon;
+import app.network.MessageSubtype;
+import app.network.ServerMessage;
+import app.util.Config;
+import app.util.Logger;
 
 /**
  * OnlineOpponent
- * 
+ *
  * This player represents the opponent in an online game
- * 
+ *
  * Its here to read what the opponent does from the server
  */
 public class OnlineOpponent extends Player {
@@ -18,59 +29,83 @@ public class OnlineOpponent extends Player {
 
     /**
      * Makes a remote player
-     * 
+     *
      * @param client the server connection to use
      */
     public OnlineOpponent(Client client) {
         this.client = client;
+    }
 
-        // TODO: get the name from the parameter OPPONENT of the below server command
-        // SVR GAME MATCH {PLAYERTOMOVE: "<naam speler1>", GAMETYPE: "<speltype>", OPPONENT: "<naam tegenstander>"}
-        super.name = "";
+    /**
+     * Logs into the server
+     *
+     * @throws MatchNotFoundException
+     */
+    public void waitForMatch() throws MatchNotFoundException {
+        // wait for match
+        ServerMessage msg;
+        try {
+            msg = client.getSvrMessageBySubTypeAndOptionalAddon(MessageSubtype.GAME, MessageAddon.MATCH, Config.MATCH_TIMEOUT);
+            Logger.logDebug(msg.toString());
 
-        // TODO: get the name from the parameter PLAYERTOMOVE of the below server command
-        // SVR GAME MATCH {PLAYERTOMOVE: "<naam speler1>", GAMETYPE: "<speltype>", OPPONENT: "<naam tegenstander>"}
-        // and check if its the same as super.name to determine if this player does the first move
-        isFirst = false;
+            // get the opponent name
+            super.name = msg.getGameDetails().get("OPPONENT");
+            Logger.logDebug("opponent = " + name);
+
+            // check if the opponent is first
+            String toMove = msg.getGameDetails().get("PLAYERTOMOVE");
+            Logger.logDebug("player to move = " + toMove);
+            if (toMove.equalsIgnoreCase(super.name)) {
+                Logger.logDebug("opponent starts");
+                isFirst = true;
+            } else {
+                Logger.logDebug("player starts");
+                isFirst = false;
+            }
+        } catch (TimeLimitExceededException e) {
+            MatchNotFoundException error = new MatchNotFoundException();
+            throw error;
+        }
+
         super.state = PlayerState.INITIALIZED;
     }
 
     @Override
     public void doMove(Game game) {
-        super.state = PlayerState.CAN_MOVE;
+        Logger.logDebug("opponent move");
+        Logger.logDebug(name);
 
+        // get the move
+        ServerMessage msg;
+        try {
+            msg = client.getSvrMessageBySubTypeAndOptionalAddon(MessageSubtype.GAME, MessageAddon.MOVE, game.turnLimit);
+
+            while (!msg.getGameDetails().get("PLAYER").equalsIgnoreCase(super.name)) {
+                Logger.logDebug("key = " + msg.getGameDetails().get("PLAYER"));
+
+                msg = client.getSvrMessageBySubTypeAndOptionalAddon(MessageSubtype.GAME, MessageAddon.MOVE, game.turnLimit);
+            }
+
+            Logger.logDebug(msg.toString());
+            int serverMove = Integer.parseInt(msg.getGameDetails().get("MOVE"));
+
+            TicTacToeMove move = new TicTacToeMove(new Vector2(serverMove/3, serverMove%3));
+
+            // process rge move
+            game.procesMove(move);
+        } catch (TimeLimitExceededException e) {
+            Logger.logDebug("Opponent did not give a move in time");
+            game.state = GameState.forfeited(this);
+        }
         super.state = PlayerState.EXECUTED_TURN;
     }
 
     /**
      * Checks if this player is first to move
-     * 
+     *
      * @return true if first to move
      */
     public boolean isFirst() {
         return isFirst;
-    }
-
-    /**
-     * Waits for a turn
-     */
-    public void waitForTurn() {
-        // CODE SMELL ):
-        //
-        // IDEA: maybe better to sort the svr messages based on message subtypes
-        // by automaticaly making new queues for each subtype 
-        // (^ feels like where entering a local minimum with this with the y axes being the shityness of the code)
-        //
-        // TODO: check if the player has moves get the move from the below command if parameter PLAYER is the same as super.name (probably needs a while loop)
-        // SVR GAME MOVE {PLAYER: "<speler>", MOVE: "<zet>", DETAILS: "<reactie spel op zet>"}
-        //
-        // NOTE: there might be some problems with order
-        // where the server first sends the below command:
-        // SVR GAME YOURTURN {TURNMESSAGE: "<bericht voor deze beurt>"}
-        // (please push it back to the head of the queue, online player needs it)
-        // (^ the function for this is not implemented yet)
-        super.state = PlayerState.CAN_MOVE;
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'waitForTurn'");
     }
 }

@@ -1,5 +1,6 @@
 package app.games.tictactoe.model;
 
+import app.games.framework.game.mathComponents.Vector2;
 import app.games.framework.move.Move;
 
 /**
@@ -10,7 +11,6 @@ import app.games.framework.move.Move;
  * Tells where a tile is going to be placed
  * Easy way to transport data
  * 
- * @param row of the tile
- * @param column of the tile
+ * @param position the position of the tile
  */
-public record TicTacToeMove(int row, int column) implements Move {}
+public record TicTacToeMove(Vector2 position) implements Move {}

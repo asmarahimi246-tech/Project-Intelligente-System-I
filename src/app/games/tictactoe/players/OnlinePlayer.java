@@ -1,21 +1,24 @@
 package app.games.tictactoe.players;
 
-import java.util.ArrayList;
+import javax.naming.TimeLimitExceededException;
 
-import app.games.tictactoe.model.TicTacToeMove;
+import app.games.framework.components.Board;
 import app.games.framework.game.Game;
-import app.games.framework.game.GameType;
+import app.games.framework.game.GameState;
 import app.games.framework.move.MoveSrategy;
 import app.games.framework.player.Player;
 import app.games.framework.player.PlayerState;
+import app.games.tictactoe.TicTacToeGame;
+import app.games.tictactoe.model.TicTacToeMove;
 import app.network.Client;
-import app.util.NameGenerator;
+import app.network.MessageAddon;
+import app.network.MessageSubtype;
+import app.util.Logger;
 
 /**
  * OnlinePlayer
  */
 public class OnlinePlayer extends Player {
-    private MoveSrategy strategy;
     private Client client; // the client is always shared with the remote
 
     /**
@@ -29,100 +32,32 @@ public class OnlinePlayer extends Player {
         this.strategy = strategy;
         this.client = client;
         super.state = PlayerState.INITIALIZED;
-
-        switch (getState()) {
-            case INITIALIZED:
-                login();
-
-            case LOGGED_IN:
-                subscribe(GameType.TIC_TAC_TOE);
-
-            case SUBSCRIBED:
-                waitForTurn();
-                break;
-                
-            default:
-                System.err.println("something went wrong: closing game");
-                // TODO: actual error
-            }
     }
 
     @Override
     public void doMove(Game game) {
-        while (super.state != PlayerState.CAN_MOVE) {
-            waitForTurn();
-        }
-        TicTacToeMove move = strategy.getMove(game);
-        game.procesMove(move);
-        super.state = PlayerState.EXECUTED_TURN;
-    }
+        // wait for a move
+        try {
+            client.getSvrMessageBySubTypeAndOptionalAddon(MessageSubtype.GAME, MessageAddon.YOURTURN, game.turnLimit);
 
+            // get the move
+            TicTacToeGame ticTacToe = (TicTacToeGame) game;
 
-    /**
-     * TODO: this
-     */
-    private void generateUniqueName() {
-        // get player list with the below command:
-        // get playerlist
-        //
-        // Note: first check if the player
-        // already has a valid name
-        boolean uniqueName = false;
-        while (!uniqueName) {
-            // generate name
-            NameGenerator nameGenerator = new NameGenerator();
-            String ownName = "" + nameGenerator.getName();
+            Board board = ticTacToe.model.getBoard();
+            TicTacToeMove move = (TicTacToeMove) strategy.getMove(board, this);
 
-            //check name
-            uniqueName = true;
-            ArrayList<String> names = new ArrayList<String>();
-            for (String name : names) {
-                if (name.equals(ownName)) {
-                    uniqueName = false;
-                }
+            // send move
+            if (move != null) {
+                int serverMove = move.position().x()*3 +move.position().y();
+                client.sendCommand("move " + serverMove);
             }
+
+            // process the move
+            game.procesMove(move);
+            super.state = PlayerState.EXECUTED_TURN;
+        } catch (TimeLimitExceededException e) {
+            Logger.logDebug("Player did not give a move in time");
+            game.state = GameState.forfeited(this);
         }
-        super.name = "";
-    }
-
-    /**
-     * Login to the server
-     */
-    public void login() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'login'");
-    }
-
-    /**
-     * Subscribe to a game
-     * 
-     * @param game the game to subscribe to
-     */
-    public void subscribe(GameType game) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'subscribe'");
-    }
-
-    /**
-     * Waits for a turn
-     */
-    public void waitForTurn() {
-        // CODE SMELL ):
-        //
-        // IDEA: maybe better to sort the svr messages based on message subtypes
-        // by automaticaly making new queues for each subtype 
-        // (^ feels like where entering a local minimum with this with the y axes being the shityness of the code)
-        //
-        // check if the player can move by checking for the below command:
-        // SVR GAME YOURTURN {TURNMESSAGE: "<bericht voor deze beurt>"}
-        //
-        // NOTE: there might be some problems with order
-        // where the server first sends the below command:
-        // SVR GAME MOVE {PLAYER: "<speler>", MOVE: "<zet>", DETAILS: "<reactie spel op zet>"}
-        // (please push it back to the head of the queue, remote player needs it)
-        // (^ the function for this is not implemented yet)
-        super.state = PlayerState.CAN_MOVE;
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'waitForTurn'");
     }
 }

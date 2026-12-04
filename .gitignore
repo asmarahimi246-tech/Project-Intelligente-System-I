@@ -14,6 +14,11 @@ mvnw
 mvnw.cmd
 pom.xml
 
+# Other
+.out/
+out/
+out
+
 # Logs
 *.log
 

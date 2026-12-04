@@ -2,9 +2,10 @@ package app.network;
 
 import java.io.BufferedReader;
 import java.io.IOException;
-import java.net.Socket;
-import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.LinkedBlockingQueue;
 import java.util.function.BooleanSupplier;
+
+import app.util.Logger;
 
 /**
  * Client
@@ -15,28 +16,39 @@ import java.util.function.BooleanSupplier;
  * 
  * 
  * TODO: better sources
+ * Sources: 
+ * synchronizedLinkedList: https://stackoverflow.com/questions/11360401/java-synchronized-list,
+ *                         https://www.w3schools.com/java/java_linkedlist.asp,
+ *                         https://www.baeldung.com/java-queue-linkedblocking-concurrentlinked
+ *       Use: to make the messages accesable from a different thread
  */
 public class ServerListener implements Runnable {
     private volatile boolean errorFlag = false;
-    private final ConcurrentLinkedQueue<String> okQueue;
-    private final ConcurrentLinkedQueue<String> svrQueue;
+    //TODO: wait for ok
+    public final LinkedBlockingQueue<ServerMessage> okQueue;
+    public final LinkedBlockingQueue<ServerMessage> svrQueue;
     private final BooleanSupplier clientClosing;
     private BufferedReader reader;
-    private Socket socket;
+    private String rawMessage;
+    private final MessageHandler handler;
+    private Object messageMonitor = null;
 
     /**
      * A server listener listens to the server and sorts answers into queues
      * 
      * @param reader reader
      * @param okQueue okQueue
-     * @param svrQueue scrQueue
+     * @param svrQueue svrQueue
      * @param clientClosing if the client us closing
+     * @param messageMonitor the monitor of the thread 
      */
-    public ServerListener(BufferedReader reader, ConcurrentLinkedQueue<String> okQueue, ConcurrentLinkedQueue<String> svrQueue, BooleanSupplier clientClosing) {
+    public ServerListener(BufferedReader reader, LinkedBlockingQueue<ServerMessage> okQueue, LinkedBlockingQueue<ServerMessage> svrQueue, BooleanSupplier clientClosing, Object messageMonitor) {
         this.reader = reader;
         this.okQueue = okQueue;
         this.svrQueue = svrQueue;
         this.clientClosing = clientClosing;
+        this.handler = new MessageHandler();
+        this.messageMonitor = messageMonitor;
     }
 
     /**    (non-Javadoc)
@@ -45,30 +57,47 @@ public class ServerListener implements Runnable {
      */
     @Override
     public void run() {
+        Logger.logDebug("ServerListener started");
+        
         try {
-            String message;
-            while ((message = reader.readLine()) != null) {
-                //TODO: message parser
+            while (!clientClosing.getAsBoolean() && (rawMessage = reader.readLine()) != null) {
+                // Ignore startup messages that aren't part of the protocol.
+                if (!rawMessage.startsWith("OK")
+                        && !rawMessage.startsWith("ERR")
+                        && !rawMessage.startsWith("SVR")) {
 
-                if (message.contains("ERR")) {
+                    Logger.logDebug("Ignoring unrecognized server message: " + rawMessage);
+                    continue;
+                }
+
+                // get a message handler
+                ServerMessage message = handler.handleMessage(rawMessage);
+                Logger.logDebug(rawMessage);
+
+                // sort by type
+                if (message.getType() == MessageType.ERR) {
                     System.err.println("[error] " + message);
                     errorFlag = true;
-                } else if (message.contains("OK")) {
+                    synchronized (messageMonitor) {
+                        messageMonitor.notifyAll();
+                    }
+                } else if (message.getType() == MessageType.OK) {
                     okQueue.add(message);
-                } else if (message.contains("SVR")) {
-                    svrQueue.add(message);
+                } else if (message.getType() == MessageType.SVR) {
+                    synchronized (messageMonitor) {
+                        svrQueue.add(message);
+                        messageMonitor.notifyAll();
+                    }
                 }
-            }
-
-            if (!clientClosing.getAsBoolean()) {
-                System.err.println("Server closed the connection");
             }
         } catch (IOException e) {
             if (!clientClosing.getAsBoolean()) {
-                System.err.println("Server connection lost");
+                Logger.logDebug("Server connection lost");
                 e.printStackTrace();
             }
         }
+
+        Logger.logDebug("CLosing server the connection");
     }
 
     /**
@@ -78,32 +107,5 @@ public class ServerListener implements Runnable {
      */
     public boolean isError() {
         return errorFlag;
-    }
-
-    /**
-     * checks for ok in the queue
-     * 
-     * @return the ok
-     */
-    public String getNextOkMessage() {
-        return okQueue.poll(); // removes and returns the head of the queue
-    }
-
-    /**
-     * checks for server messages in the queue
-     * 
-     * @return the server message
-     */
-    public String getNextSvrMessage() {
-        return svrQueue.poll(); // removes and returns the head of the queue
-    }
-
-    /**
-     * Returns a svr message back to the queue
-     * 
-     * @param message the message to return
-     */
-    public void returnSvrMessage(String message) {
-        throw new UnsupportedOperationException("Unimplemented method 'returnSvrMessage'");
     }
 }

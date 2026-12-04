@@ -12,12 +12,17 @@ import javax.swing.JButton;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 
-import app.games.tictactoe.model.Board;
 import app.games.tictactoe.model.TicTacToeMove;
-import app.pages.context.Page;
+import app.uiPages.context.Page;
 import app.util.Config;
 import app.util.ScannerSingleton;
 import app.util.cliInputFields.CLIIntegerField;
+import app.App;
+import app.games.framework.components.Board;
+import app.games.framework.game.Game;
+import app.games.framework.game.GamePage;
+import app.games.framework.game.GameState;
+import app.games.framework.game.mathComponents.Vector2;
 import app.games.framework.player.Player;
 
 /**
@@ -29,7 +34,7 @@ import app.games.framework.player.Player;
  * &gt; printBoard() --&gt; gets the board state from the game and prints it
  * </pre>
  */
-public class TicTacToePage extends Page {
+public class TicTacToePage extends Page implements GamePage {
     private TicTacToeGame game;
     private final JButton[][] buttons = new JButton[3][3];
     private final BlockingQueue<TicTacToeMove> moves =
@@ -40,16 +45,9 @@ public class TicTacToePage extends Page {
     /**
      * TODO:
      */
-    public void printBoardScore() {
-        System.out.println("Board:");
-    }
-
-    /**
-     * TODO:
-     */
-    public void printInvalidMove() {
+    private void printInvalidMove() {
         if (Config.SWING_SUPPORTED) {
-            JOptionPane.showMessageDialog(this, "That square is occupied. Choose an empty square."
+            JOptionPane.showMessageDialog(App.getApplicationFrame(), "That square is occupied. Choose an empty square."
             );
         } else {
             System.out.println("That square is occupied. Choose an empty square.");
@@ -79,7 +77,7 @@ public class TicTacToePage extends Page {
 
                 Board board = game.model.getBoard();
 
-                if (!board.isEmpty(row, col)) {
+                if (!board.getByPos(new Vector2(row, col)).isEmpty()) {
                     printInvalidMove();
                     return;
                 }
@@ -87,7 +85,7 @@ public class TicTacToePage extends Page {
                 acceptingMoves = false;
                 refreshBoard();
 
-                TicTacToeMove move = new TicTacToeMove(row, col);
+                TicTacToeMove move = new TicTacToeMove(new Vector2(row, col));
                 moves.offer(move);
             });
 
@@ -100,12 +98,12 @@ public class TicTacToePage extends Page {
     /**
      * refresh board
      */
-    public void refreshBoard() {
+    private void refreshBoard() {
         Board board = game.model.getBoard();
 
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 3; col++) {
-                Player owner = board.getOwner(row, col);
+                Player owner = board.getByPos(new Vector2(row, col)).getOwner();
 
                 if (owner == null) {
                     buttons[row][col].setText("");
@@ -134,7 +132,7 @@ public class TicTacToePage extends Page {
         SwingUtilities.invokeLater(() -> {
             acceptingMoves = false;
             refreshBoard();
-            JOptionPane.showMessageDialog(this, message);
+            JOptionPane.showMessageDialog(App.getApplicationFrame(), message);
         });
     }
 
@@ -155,14 +153,14 @@ public class TicTacToePage extends Page {
      * 
      * @param board the board to print
      */
-    public void printBoard(Board board) {
+    private void printBoard(Board board) {
         String toPrint = "";
 
         // loop trough all tiles
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 3; col++) {
                 // get the owner of a tile
-                Player owner = board.getOwner(row, col);
+                Player owner = board.getByPos(new Vector2(row, col)).getOwner();
 
                 // add spacer
                 if (col != 0) {
@@ -171,11 +169,12 @@ public class TicTacToePage extends Page {
 
                 // check if its null
                 if (owner == null) {
-                    toPrint += "_";
+                    // get id
+                    int id = (row)*3 + col + 1;
+                    toPrint += "" + id;
                 } else {
                     // Place first char of name if or x
-                    Player player = board.getOwner(row, col);
-                    toPrint += game.getSymbol(player);
+                    toPrint += game.getSymbol(owner);
                 }
             }
             toPrint += "\n";
@@ -187,8 +186,8 @@ public class TicTacToePage extends Page {
      * Sets the game
      * @param game the game
      */
-    public void setGame(TicTacToeGame game) {
-        this.game = game;
+    public void setGame(Game game) {
+        this.game = (TicTacToeGame) game;
     }
 
     /**
@@ -197,6 +196,7 @@ public class TicTacToePage extends Page {
      * @return the move
      */
     public TicTacToeMove requestMove() {
+
         if (!Config.SWING_SUPPORTED) {
             return cliInput();
         } 
@@ -210,6 +210,9 @@ public class TicTacToePage extends Page {
             return moves.take();
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
+            game.state = GameState.forfeited(game.model.getCurrentPlayer());
+
+            // questionable
             throw new IllegalStateException("Waiting for a move was interrupted", e);
         }
     }
@@ -222,23 +225,25 @@ public class TicTacToePage extends Page {
     private TicTacToeMove cliInput() {
 
         // get input
-        System.out.println("give row v (1-3)");
+        System.out.println("give number (1-9)");
         Scanner scanner = ScannerSingleton.getInstance();
         CLIIntegerField xfield = new CLIIntegerField.Builder(scanner, "Something went wrong.")
-            .max(3)
+            .max(9)
             .min(1)
             .defaultInput(2)
             .build();
-        int row = xfield.getInput() - 1;
+        int number = xfield.getInput();
 
-        System.out.println("now collom > (1-3)");
-        CLIIntegerField yfield = new CLIIntegerField.Builder(scanner, "Something went wrong.")
-            .max(3)
-            .min(1)
-            .defaultInput(2)
-            .build();
-        int collomn = yfield.getInput() - 1;
+        int index = number - 1;
+        int row = index / 3;
+        int col = index % 3;
 
-        return new TicTacToeMove(row, collomn);
+
+        return new TicTacToeMove(new Vector2(row, col));
+    }
+
+    @Override
+    public void close() {
+        super.close();
     }
 }

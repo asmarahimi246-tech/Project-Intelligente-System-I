@@ -1,6 +1,12 @@
 package app.games.tictactoe.model;
 
+import java.util.function.BiPredicate;
+
+import app.games.framework.components.Board;
+import app.games.framework.exceptions.InvalidMoveException;
+import app.games.framework.game.mathComponents.Vector2;
 import app.games.framework.player.Player;
+import app.util.Logger;
 
 /**
  * <pre>
@@ -26,13 +32,8 @@ import app.games.framework.player.Player;
  */
 public class TicTacToeModel {
     private Player currentPlayer;
-    private Board board = new Board();
-    private TriPredicate<Board, Integer, Integer> isAi = (board, row, col) -> (!board.isEmpty(row, col) && (board.getOwner(row, col) == currentPlayer));
-
-    @FunctionalInterface
-    interface TriPredicate<A, B, C> {
-        boolean test(A a, B b, C c);
-    }
+    private Board board = new TicTacToeBoard();
+    private BiPredicate<Board, Vector2> isCurrentPlayer = (board, position) -> (!board.getByPos(position).isEmpty()) && (board.getByPos(position).getOwner() == currentPlayer);
 
     /**
      * Gets the board
@@ -47,9 +48,14 @@ public class TicTacToeModel {
      * Places a move
      * 
      * @param move the move to place
+     * @throws InvalidMoveException when the move is invalid
      */
-    public void placeMove(TicTacToeMove move) {
-        board.place(move.row(), move.column(), currentPlayer);
+    public void placeMove(TicTacToeMove move) throws InvalidMoveException {
+        if (board.getByPos(move.position()).isEmpty()) {
+            board.getByPos(move.position()).setOwner(currentPlayer);
+        } else {
+            throw new InvalidMoveException("invalid move (tile not empty): " + move.position().x() + "," + move.position().y());
+        }
     }
 
     /**
@@ -67,6 +73,7 @@ public class TicTacToeModel {
      * @param currentPlayer the current player
      */
     public void setCurrentPlayer(Player currentPlayer) {
+        Logger.logDebug("current player = " + currentPlayer.getName());
         this.currentPlayer = currentPlayer;
     }
 
@@ -79,7 +86,7 @@ public class TicTacToeModel {
         // checks cols
         for (int row = 0; row < 3; row++) {
             // check for player
-            if (isAi.test(board, row, 0) && isAi.test(board, row, 1) && isAi.test(board, row, 2)) {
+            if (isCurrentPlayer.test(board, new Vector2(row, 0)) && isCurrentPlayer.test(board, new Vector2(row, 1)) && isCurrentPlayer.test(board, new Vector2(row, 2))) {
                 return true;
             }
         }
@@ -87,24 +94,33 @@ public class TicTacToeModel {
         // checks rows
         for (int col = 0; col < 3; col++) {
             // check for player
-            if (isAi.test(board, 0, col) && isAi.test(board, 1, col) && isAi.test(board, 2, col)) {
+            if (isCurrentPlayer.test(board, new Vector2(0, col)) && isCurrentPlayer.test(board, new Vector2(1, col)) && isCurrentPlayer.test(board, new Vector2(2, col))) {
                 return true;
             }
         }
 
         // checks diagonal top left to bottom right
         // check for player
-        if (isAi.test(board, 0, 0) && isAi.test(board, 1, 1) && isAi.test(board, 2, 2)) {
+        if (isCurrentPlayer.test(board, new Vector2(0, 0)) && isCurrentPlayer.test(board, new Vector2(1, 1)) && isCurrentPlayer.test(board, new Vector2(2, 2))) {
             return true;
         }
 
         // checks diagonal top right to bottom left
         // check for player
-        if (isAi.test(board, 2, 0) && isAi.test(board, 1, 1) && isAi.test(board, 0, 2)) {
+        if (isCurrentPlayer.test(board, new Vector2(2, 0)) && isCurrentPlayer.test(board, new Vector2(1, 1)) && isCurrentPlayer.test(board, new Vector2(0, 2))) {
             return true;
         }
 
         // no one can win
         return false;
+    }
+
+    /**
+     * Sets the board
+     * 
+     * @param toSet the board to set it to
+     */
+    public void setBoard(Board toSet) {
+        board = toSet;
     }
 }
