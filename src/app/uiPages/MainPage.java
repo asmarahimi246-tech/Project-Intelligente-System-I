@@ -21,8 +21,7 @@ import app.util.cliInputFields.CLIIntegerField;
 public class MainPage extends Page {
     @Override
     public String toString() {
-        String toReturn = "main page";
-        return toReturn;
+        return "main page";
     }
 
     @Override
@@ -31,7 +30,7 @@ public class MainPage extends Page {
         setBackground(Config.BACKGROUND_COLOR);
 
         // make buttons
-        ArrayList<Button> options = new ArrayList<Button>();
+        ArrayList<Button> options = new ArrayList<>();
 
         // manager
         PageManager manager = PageManager.getInstance();

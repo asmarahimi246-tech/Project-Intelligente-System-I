@@ -1,0 +1,18 @@
+Add JPanel to app.ui superclass constructor?
+
+Call cli or swing type constructor in displaymanager based on app.ui type?
+
+For Swing setInput(button.gettext());
+For CLI setInput(app.ui.getInput());
+
+Private void setInput(String input) {
+     this.input = input
+
+ActionListener actionListener = new ActionListener()
+{
+      public void actionPerformed(ActionEvent actionEvent) {
+            JButton button = (JButton)actionEvent.getSource();
+
+            String label = button.getText();
+     }
+};

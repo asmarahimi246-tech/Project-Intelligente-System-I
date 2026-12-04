@@ -29,30 +29,30 @@ public class ReversiPage extends Page implements GamePage {
      * @param board board
      */
     public void printBoard(Board board) {
-        String toPrint = "";
+        StringBuilder toPrint = new StringBuilder();
 
         for (int row = 0; row < 8; row++) {
             for (int col = 0; col < 8; col++) {
                 Player owner = board.getByPos(row, col).getOwner();
 
                 if (col != 0) {
-                    toPrint += "|";
+                    toPrint.append("|");
                 }
 
                 if (owner == null) {
                     int id = (row) * 8 + col + 1;
 
                     if (id < 10) {
-                        toPrint += " " + id;
+                        toPrint.append(" ").append(id);
                     } else {
-                        toPrint += "" + id;
+                        toPrint.append(id);
                     }
                 } else {
                     String symbol = game.getSymbol(owner);
-                    toPrint += " " + symbol;
+                    toPrint.append(" ").append(symbol);
                 }
             }
-            toPrint += "\n";
+            toPrint.append("\n");
         }
         System.out.println(toPrint);
     }

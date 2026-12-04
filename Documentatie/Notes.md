@@ -25,7 +25,7 @@
 | C | `AI` | Decides what move to make. |
 | C | `OnlinePlayer` | Creates an instance of a player on the server. |
 | C | `UI` | General UI layer. |
-| C | `MainMenu` | Displays main-menu options and gets user input. |
+| C | `MainPage` | Displays main-menu options and gets user input. |
 | C | `GameMenu` | Displays game-menu options and gets user input. |
 
 **Legend:** `C` = class · `I` = interface · `E` = enum

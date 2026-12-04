@@ -62,7 +62,7 @@ public class BasePage extends Page {
 
         // add the button
         Button button = new Button(event -> {
-            Logger.logDebug("goin back to main");
+            Logger.logDebug("Back to Main Menu");
             PageManager manager = PageManager.getInstance();
             Page main = new MainPage();
             manager.setCurrentPage(main);

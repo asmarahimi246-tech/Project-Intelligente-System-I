@@ -1,0 +1,162 @@
+private
+
+    JFrame f;
+    JButton addBtn, subBtn, mulBtn, divBtn, changeBtn;
+    JTextField num1Field, num2Field, resultField;
+    JLabel l;
+    JComboBox<String> lookFeel;
+
+    SwingGUI() {
+
+        f = new JFrame("Swing Calculator with Look and Feel");
+        num1Field = new JTextField(10);
+        num2Field = new JTextField(10);
+        resultField = new JTextField(10);
+        addBtn = new JButton("Add");
+        subBtn = new JButton("Sub");
+        mulBtn = new JButton("Mul");
+        divBtn = new JButton("Div");
+
+        changeBtn = new JButton("Change Look and Feel");
+        l = new JLabel("Result:");
+        lookFeel = new JComboBox<>(new String[] {
+                "Metal", "Nimbus", "Motif", "Windows", "System"
+        });
+    }
+
+    public void swingUI() {
+
+        // Use GridBagLayout for better control
+        f.setLayout(new GridBagLayout());
+        GridBagConstraints gbc = new GridBagConstraints();
+
+        // Add padding between components
+        gbc.insets = new Insets(5, 5, 5, 5);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+
+        // Row 1: Enter Number 1
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        f.add(new JLabel("Enter Number 1:"), gbc);
+
+        gbc.gridx = 1;
+        f.add(num1Field, gbc);
+
+        // Row 2: Enter Number 2
+        gbc.gridx = 0;
+        gbc.gridy = 1;
+        f.add(new JLabel("Enter Number 2:"), gbc);
+
+        gbc.gridx = 1;
+        f.add(num2Field, gbc);
+
+        // Row 3: Result
+        gbc.gridx = 0;
+        gbc.gridy = 2;
+        f.add(new JLabel("Result:"), gbc);
+
+        gbc.gridx = 1;
+        f.add(resultField, gbc);
+
+        // Row 4: Buttons (Add, Sub, Mul, Div)
+        gbc.gridx = 0;
+        gbc.gridy = 3;
+        f.add(addBtn, gbc);
+
+        gbc.gridx = 1;
+        f.add(subBtn, gbc);
+
+        gbc.gridx = 2;
+        f.add(mulBtn, gbc);
+
+        gbc.gridx = 3;
+        f.add(divBtn, gbc);
+
+        // Row 5: Look and Feel ComboBox and Button
+        gbc.gridx = 0;
+        gbc.gridy = 4;
+        gbc.gridwidth = 2;
+        f.add(lookFeel, gbc);
+
+        gbc.gridx = 2;
+        gbc.gridwidth = 2;
+        f.add(changeBtn, gbc);
+
+        // Add action listeners
+        addBtn.addActionListener(this);
+        subBtn.addActionListener(this);
+        mulBtn.addActionListener(this);
+        divBtn.addActionListener(this);
+        changeBtn.addActionListener(this);
+
+        f.pack();
+        f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        f.setVisible(true);
+    }
+
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        String s = e.getActionCommand();
+        if (s.equals("Change Look and Feel")) {
+            String selectedLF = (String) lookFeel.getSelectedItem();
+            try {
+                switch (selectedLF) {
+                    case "Metal":
+                        UIManager.setLookAndFeel(UIManager.getCrossPlatformLookAndFeelClassName());
+                        break;
+                    case "Nimbus":
+                        UIManager.setLookAndFeel("javax.swing.plaf.nimbus.NimbusLookAndFeel");
+                        break;
+                    case "Motif":
+                        UIManager.setLookAndFeel("com.sun.java.swing.plaf.motif.MotifLookAndFeel");
+                        break;
+                    case "Windows":
+                        UIManager.setLookAndFeel("com.sun.java.swing.plaf.windows.WindowsLookAndFeel");
+                        break;
+                    case "System":
+                        UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+                        break;
+                }
+                SwingUtilities.updateComponentTreeUI(f);
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(f, "Error setting Look and Feel: " + ex.getMessage());
+            }
+        }
+        else {
+            try {
+                int a = Integer.parseInt(num1Field.getText().trim());
+                int b = Integer.parseInt(num2Field.getText().trim());
+                int result = 0;
+
+                switch (s) {
+                    case "Add" -> result = a + b;
+                    case "Sub" -> result = a - b;
+                    case "Mul" -> result = a * b;
+                    case "Div" -> { if (b == 0) {
+                        resultField.setText("Error: Division by zero");
+                        return;
+                    }
+                    result = a / b;
+                    }
+                }
+
+                resultField.setText(String.valueOf(result));
+            } catch (NumberFormatException ex) {
+                resultField.setText("Invalid Input");
+            }
+        }
+    }
+
+    public static void main(String args[]) {
+
+
+        try {
+            UIManager.setLookAndFeel(UIManager.getCrossPlatformLookAndFeelClassName());
+        } catch (Exception e) {
+            System.out.println("Look and Feel not set: " + e.getMessage());
+        }
+
+
+        test test = new test();
+        test.swingGUI();
+    }
