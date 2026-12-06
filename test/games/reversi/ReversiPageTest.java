@@ -6,6 +6,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import app.games.reversi.players.LocalPlayer;
+import app.games.framework.game.mathComponents.Vector2;
 import app.games.framework.player.Player;
 import app.games.reversi.ReversiGame;
 import app.games.reversi.ReversiPage;
@@ -66,7 +67,7 @@ public class ReversiPageTest {
      */
     @Test
     void ownedSquaresShowsDot() {
-        game.model.getBoard().getByPos(3, 4).setOwner(playerBlack);
+        game.model.getBoard().getByPos(new Vector2(3, 4)).setOwner(playerBlack);
 
         page.createSwingUi();
 
@@ -79,8 +80,8 @@ public class ReversiPageTest {
      */
     @Test
     void piecesHaveTheRightColor() {
-        game.model.getBoard().getByPos(3, 4).setOwner(playerBlack);
-        game.model.getBoard().getByPos(3, 3).setOwner(playerWhite);
+        game.model.getBoard().getByPos(new Vector2(3, 4)).setOwner(playerBlack);
+        game.model.getBoard().getByPos(new Vector2(3, 3)).setOwner(playerWhite);
 
         page.createSwingUi();
 
