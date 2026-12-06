@@ -1,5 +1,6 @@
 package app.games.framework.components;
 
+import app.games.framework.game.mathComponents.Vector2;
 import app.games.framework.player.Player;
 
 /**
@@ -10,6 +11,17 @@ public class Tile {
     public Player owner = null;
     /** The tile ID */
     public int id;
+    /** The position of the tile */
+    public Vector2 position;
+
+    /**
+     * Makes a tile at the possition
+     * 
+     * @param position the position of the tile
+     */
+    public Tile(Vector2 position) {
+        this.position = position;
+    }
 
     @Override
     public String toString() {
@@ -61,5 +73,14 @@ public class Tile {
         } else {
             return false;
         }
+    }
+
+    /**
+     * Gets the position of the tile
+     * 
+     * @return the position 
+     */
+    public Vector2 getPosition() {
+        return position;
     }
 }

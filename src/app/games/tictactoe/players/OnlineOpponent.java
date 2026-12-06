@@ -3,9 +3,9 @@ package app.games.tictactoe.players;
 import javax.naming.TimeLimitExceededException;
 
 import app.games.framework.exceptions.MatchNotFoundException;
-import app.games.framework.exceptions.TurnLimitExceededException;
 import app.games.framework.game.Game;
 import app.games.framework.game.GameState;
+import app.games.framework.game.mathComponents.Vector2;
 import app.games.framework.player.Player;
 import app.games.framework.player.PlayerState;
 import app.games.tictactoe.model.TicTacToeMove;
@@ -18,9 +18,9 @@ import app.util.Logger;
 
 /**
  * OnlineOpponent
- * 
+ *
  * This player represents the opponent in an online game
- * 
+ *
  * Its here to read what the opponent does from the server
  */
 public class OnlineOpponent extends Player {
@@ -29,7 +29,7 @@ public class OnlineOpponent extends Player {
 
     /**
      * Makes a remote player
-     * 
+     *
      * @param client the server connection to use
      */
     public OnlineOpponent(Client client) {
@@ -38,7 +38,7 @@ public class OnlineOpponent extends Player {
 
     /**
      * Logs into the server
-     * 
+     *
      * @throws MatchNotFoundException
      */
     public void waitForMatch() throws MatchNotFoundException {
@@ -89,7 +89,7 @@ public class OnlineOpponent extends Player {
             Logger.logDebug(msg.toString());
             int serverMove = Integer.parseInt(msg.getGameDetails().get("MOVE"));
 
-            TicTacToeMove move = new TicTacToeMove(serverMove/3, serverMove%3);
+            TicTacToeMove move = new TicTacToeMove(new Vector2(serverMove/3, serverMove%3));
 
             // process rge move
             game.procesMove(move);
@@ -102,7 +102,7 @@ public class OnlineOpponent extends Player {
 
     /**
      * Checks if this player is first to move
-     * 
+     *
      * @return true if first to move
      */
     public boolean isFirst() {

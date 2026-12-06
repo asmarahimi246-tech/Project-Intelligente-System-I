@@ -2,6 +2,7 @@ package app.games.reversi;
 
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
+import java.util.ArrayList;
 import java.util.Scanner;
 
 import java.awt.GridLayout;
@@ -14,12 +15,15 @@ import javax.swing.JOptionPane;
 import javax.swing.JButton;
 
 import app.App;
+import app.games.framework.game.mathComponents.Vector2;
 import app.games.reversi.model.ReversiMove;
+import app.games.reversi.players.OnlineOpponent;
 import app.uiPages.context.Page;
 import app.util.Config;
 import app.util.ScannerSingleton;
 import app.util.cliInputFields.CLIIntegerField;
 import app.games.framework.components.Board;
+import app.games.framework.components.Tile;
 import app.games.framework.game.Game;
 import app.games.framework.game.GamePage;
 import app.games.framework.game.GameState;
@@ -64,23 +68,34 @@ public class ReversiPage extends Page implements GamePage {
 
             buttons[row][col] = button;
 
-            button.addActionListener(event -> {
-                if (!acceptingMoves) {
-                    return;
+            Board board = game.model.getBoard();
+            Player current = game.model.getCurrentPlayer();
+
+            if (!(current instanceof OnlineOpponent)) {
+                ArrayList<Tile> valid = board.getValidTilesToPlaceOn(current);
+
+                if (valid.contains(board.getByPos(new Vector2(row, col)))) {
+
+                    button.setBackground(new Color(50, 170, 50));
+
+                    button.addActionListener(event -> {
+                        if (!acceptingMoves) {
+                            return;
+                        }
+
+
+                        if (!board.getByPos(new Vector2(row, col)).isEmpty()) {
+                            printInvalidMove();
+                            return;
+                        }
+
+                        acceptingMoves = false;
+                        refreshBoard();
+
+                        moves.offer(new ReversiMove(new Vector2(row, col)));
+                    });
                 }
-
-                Board board = game.model.getBoard();
-
-                if (!board.getByPos(row, col).isEmpty()) {
-                    printInvalidMove();
-                    return;
-                }
-
-                acceptingMoves = false;
-                refreshBoard();
-
-                moves.offer(new ReversiMove(row, col));
-            });
+            }
 
             add(button);
         }
@@ -96,12 +111,12 @@ public class ReversiPage extends Page implements GamePage {
 
         for (int row = 0; row < 8; row++) {
             for (int col = 0; col < 8; col++) {
-                Player owner = board.getByPos(row, col).getOwner();
+                Player owner = board.getByPos(new Vector2(row, col)).getOwner();
 
                 if (owner == null) {
                     buttons[row][col].setText("");
                 } else {
-                    buttons[row][col].setText("\u25CF"); // For the dot ● 
+                    buttons[row][col].setText("\u25CF"); // For the dot ●
                     buttons[row][col].setForeground(getColor(owner));
                 }
             }
@@ -110,7 +125,7 @@ public class ReversiPage extends Page implements GamePage {
 
     /**
      * Get the player's color
-     * 
+     *
      * @param owner the player that owns the square
      * @return black for the first player, white for the second player
      */
@@ -131,7 +146,7 @@ public class ReversiPage extends Page implements GamePage {
 
         for (int row = 0; row < 8; row++) {
             for (int col = 0; col < 8; col++) {
-                Player owner = board.getByPos(row, col).getOwner();
+                Player owner = board.getByPos(new Vector2(row, col)).getOwner();
 
                 if (col != 0) {
                     toPrint += "|";
@@ -200,7 +215,7 @@ public class ReversiPage extends Page implements GamePage {
 
     /**
      * Requests a move from the page
-     * 
+     *
      * @return the move
      */
     public ReversiMove requestMove() {
@@ -225,10 +240,14 @@ public class ReversiPage extends Page implements GamePage {
 
     /**
      * Gets input from the CLI
-     * 
+     *
      * @return a reversiMove
      */
     private ReversiMove cliInput() {
+
+        Board board = game.model.getBoard();
+        Player current = game.model.getCurrentPlayer();
+        ArrayList<Tile> valid = board.getValidTilesToPlaceOn(current);
 
         // get input
         System.out.println("give number (1-64)");
@@ -245,6 +264,6 @@ public class ReversiPage extends Page implements GamePage {
         int col = index % 8;
 
 
-        return new ReversiMove(row, col);
+        return new ReversiMove(new Vector2(row, col));
     }
 }

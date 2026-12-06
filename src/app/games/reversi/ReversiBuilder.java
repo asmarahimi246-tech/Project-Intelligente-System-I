@@ -11,6 +11,7 @@ import app.games.framework.player.PlayerOption;
 import app.games.reversi.players.LocalPlayer;
 import app.games.reversi.players.OnlineOpponent;
 import app.games.reversi.players.OnlinePlayer;
+import app.games.reversi.players.moveStrategies.RandomAiStrategy;
 import app.games.reversi.players.moveStrategies.UserStrategy;
 import app.util.Config;
 import app.util.Logger;
@@ -143,7 +144,7 @@ public class ReversiBuilder extends GameBuilder<ReversiGame, ReversiBuilder> {
 
     @Override
     protected ArrayList<Player> setupTournamentPlayers(ArrayList<Player> builtPlayers) {
-        return setupTournamentPlayers(builtPlayers);
+        return setupOnlinePlayers(builtPlayers);
     }
 
     @Override
@@ -153,17 +154,17 @@ public class ReversiBuilder extends GameBuilder<ReversiGame, ReversiBuilder> {
         // online players
         if (mode == GameMode.ONLINE) {
             toReturn = List.of(
-                    new PlayerOption<OnlinePlayer>("player", () -> new OnlinePlayer(new UserStrategy((ReversiPage) page), client)) //,
+                    new PlayerOption<OnlinePlayer>("player", () -> new OnlinePlayer(new UserStrategy((ReversiPage) page), client)),
                     //new PlayerOption<OnlinePlayer>("ai", () -> new OnlinePlayer(new ReversiAiStrategy(), client)),
-                    //new PlayerOption<OnlinePlayer>("random ai", () -> new OnlinePlayer(new RandomAiStrategy(), client))
+                    new PlayerOption<OnlinePlayer>("random ai", () -> new OnlinePlayer(new RandomAiStrategy(), client))
             );
 
             // local players
         } else if (mode == GameMode.LOCAL) {
             toReturn = List.of(
-                    new PlayerOption<LocalPlayer>("player", () -> new LocalPlayer(new UserStrategy((ReversiPage) page))) //,
+                    new PlayerOption<LocalPlayer>("player", () -> new LocalPlayer(new UserStrategy((ReversiPage) page))),
                     //new PlayerOption<LocalPlayer>("aggresive ai", () -> new LocalPlayer(new ReversiAiStrategy())),
-                    //new PlayerOption<LocalPlayer>("random ai", () -> new LocalPlayer(new RandomAiStrategy()))
+                    new PlayerOption<LocalPlayer>("random ai", () -> new LocalPlayer(new RandomAiStrategy()))
             );
 
             // tournament players
@@ -174,19 +175,19 @@ public class ReversiBuilder extends GameBuilder<ReversiGame, ReversiBuilder> {
                         // generate name before build so its used in multiple games
                         player.setName(client.getName());
                         return player;
-                    }) //,
+                    }),
 //                    new PlayerOption<OnlinePlayer>("ai", () -> {
 //                        OnlinePlayer player = new OnlinePlayer(new ReversiAiStrategy(), client);
 //                        // generate name before build so its used in multiple games
 //                        player.setName(client.getName());
 //                        return player;
 //                    }),
-//                    new PlayerOption<OnlinePlayer>("random ai", () -> {
-//                        OnlinePlayer player = new OnlinePlayer(new RandomAiStrategy(), client);
-//                        // generate name before build so its used in multiple games
-//                        player.setName(client.getName());
-//                        return player;
-//                    })
+                    new PlayerOption<OnlinePlayer>("random ai", () -> {
+                        OnlinePlayer player = new OnlinePlayer(new RandomAiStrategy(), client);
+                        // generate name before build so its used in multiple games
+                        player.setName(client.getName());
+                        return player;
+                    })
             );
         }
         return toReturn;
@@ -199,4 +200,3 @@ public class ReversiBuilder extends GameBuilder<ReversiGame, ReversiBuilder> {
         }
     }
 }
-

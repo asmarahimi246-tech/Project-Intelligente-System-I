@@ -5,6 +5,7 @@ import java.util.Random;
 import app.games.framework.move.MoveSrategy;
 import app.games.framework.player.Player;
 import app.games.framework.components.Board;
+import app.games.framework.game.mathComponents.Vector2;
 import app.games.tictactoe.model.TicTacToeMove;
 import app.util.Config;
 import app.util.Logger;
@@ -134,7 +135,7 @@ public class RandomAiStrategy implements MoveSrategy {
         int move = numberAI(board, aiPlayer);
 
         // to move
-        TicTacToeMove toReturn = new TicTacToeMove(move/3, move%3);
+        TicTacToeMove toReturn = new TicTacToeMove(new Vector2(move/3, move%3));
         return toReturn;
     }
 

@@ -20,8 +20,8 @@ public class PassiveAIStrategyTest {
 
         TicTacToeMove move = strategy.calculateBestMove(board, 'X');
 
-        assertEquals(0, move.row());
-        assertEquals(2, move.column());
+        assertEquals(0, move.position().x());
+        assertEquals(2, move.position().y());
     }
 
     @Test
@@ -34,8 +34,8 @@ public class PassiveAIStrategyTest {
 
         TicTacToeMove move = strategy.calculateBestMove(board, 'X');
 
-        assertEquals(0, move.row());
-        assertEquals(2, move.column());
+        assertEquals(0, move.position().x());
+        assertEquals(2, move.position().y());
     }
 
     @Test
@@ -48,7 +48,7 @@ public class PassiveAIStrategyTest {
 
         TicTacToeMove move = strategy.calculateBestMove(board, 'X');
 
-        assertEquals(2, move.row());
-        assertEquals(2, move.column());
+        assertEquals(2, move.position().x());
+        assertEquals(2, move.position().y());
     }
 }

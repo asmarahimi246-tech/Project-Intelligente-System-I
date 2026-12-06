@@ -1,7 +1,7 @@
 package games.tictactoe.AI;
 
 import app.games.framework.components.Board;
-import app.games.framework.move.MoveSrategy;
+import app.games.framework.game.mathComponents.Vector2;
 import app.games.tictactoe.model.TicTacToeMove;
 import app.games.tictactoe.players.LocalPlayer;
 import app.games.tictactoe.players.moveStrategies.AggresiveAIStrategy;
@@ -22,7 +22,7 @@ public class AggresiveAIStrategyTest {
      * @return the board
      */
     private Board boardFromArray(LocalPlayer[] alreadyOwned) {
-        Board board = new Board(3, 3);
+        Board board = new Board(new Vector2(3, 3));
         for (int i = 0; i < 9; i++) {
             board.getById(i + 1).setOwner(alreadyOwned[i]);
         }
@@ -46,8 +46,8 @@ public class AggresiveAIStrategyTest {
 
         TicTacToeMove move = strategy.getMove(board, currentPlayer);
 
-        assertEquals(1, move.row());
-        assertEquals(2, move.column());
+        assertEquals(1, move.position().x());
+        assertEquals(2, move.position().y());
     }
 
     /**
@@ -67,8 +67,8 @@ public class AggresiveAIStrategyTest {
 
         TicTacToeMove move = strategy.getMove(board, currentPlayer);
 
-        assertEquals(0, move.row());
-        assertEquals(2, move.column());
+        assertEquals(0, move.position().x());
+        assertEquals(2, move.position().y());
     }
 
     /**
@@ -88,8 +88,8 @@ public class AggresiveAIStrategyTest {
 
         TicTacToeMove move = strategy.getMove(board, currentPlayer);
 
-        assertEquals(2, move.row());
-        assertEquals(2, move.column());
+        assertEquals(2, move.position().x());
+        assertEquals(2, move.position().y());
     }
 
     /**
@@ -109,7 +109,7 @@ public class AggresiveAIStrategyTest {
         
         TicTacToeMove move = strategy.getMove(board, currentPlayer);
 
-        assertEquals(1, move.row());
-        assertEquals(1, move.column());
+        assertEquals(1, move.position().x());
+        assertEquals(1, move.position().y());
     }
 }

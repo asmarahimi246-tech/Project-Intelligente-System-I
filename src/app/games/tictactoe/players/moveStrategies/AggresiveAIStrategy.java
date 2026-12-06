@@ -1,7 +1,10 @@
 package app.games.tictactoe.players.moveStrategies;
 
+import java.util.function.BiPredicate;
+
 import app.games.framework.components.Board;
 import app.games.framework.components.Tile;
+import app.games.framework.game.mathComponents.Vector2;
 import app.games.framework.exceptions.IlligalBoardStateException;
 import app.games.framework.move.MoveSrategy;
 import app.games.framework.player.Player;
@@ -18,13 +21,9 @@ public class AggresiveAIStrategy implements MoveSrategy {
     // opponent player
     private Player simulatedOpponent;
 
-    private TriPredicate<Board, Integer, Integer> isOpponent = (board, row, col) -> (!board.getByPos(row, col).isEmpty() && !(board.getByPos(row, col).getOwner() == aIPlayer));
-    private TriPredicate<Board, Integer, Integer> isAi = (board, row, col) -> (!board.getByPos(row, col).isEmpty() && (board.getByPos(row, col).getOwner() == aIPlayer));
+    private BiPredicate<Board, Vector2> isOpponent = (board, position) -> (!board.getByPos(position).isEmpty() && !(board.getByPos(position).getOwner() == aIPlayer));
+    private BiPredicate<Board, Vector2> isAi = (board, position) -> (!board.getByPos(position).isEmpty() && (board.getByPos(position).getOwner() == aIPlayer));
 
-    @FunctionalInterface
-    interface TriPredicate<A, B, C> {
-        boolean test(A a, B b, C c);
-    }
 
     /**
      * A move score
@@ -73,12 +72,13 @@ public class AggresiveAIStrategy implements MoveSrategy {
 
             for (int row = 0; row < 3; row++) {
                 for (int col = 0; col < 3; col++) {
-                    if (board.getByPos(row, col).isEmpty()) {
+                    Vector2 position = new Vector2(row, col);
+                    if (board.getByPos(position).isEmpty()) {
                         // copy board
                         Board copy = board.copy();
 
                         // place tile in the copy
-                        Tile toPlace = copy.getByPos(row, col);
+                        Tile toPlace = copy.getByPos(position);
                         
                         toPlace.setOwner(aIPlayer);
 
@@ -107,12 +107,13 @@ public class AggresiveAIStrategy implements MoveSrategy {
 
             for (int row = 0; row < 3; row++) {
                 for (int col = 0; col < 3; col++) {
-                    if (board.getByPos(row, col).isEmpty()) {
+                    Vector2 position = new Vector2(row, col);
+                    if (board.getByPos(position).isEmpty()) {
                         // copy board
                         Board copy = board.copy();
 
                         // place tile in the copy
-                        Tile toPlace = copy.getByPos(row, col);
+                        Tile toPlace = copy.getByPos(position);
                         
                         toPlace.setOwner(simulatedOpponent);
 
@@ -150,13 +151,14 @@ public class AggresiveAIStrategy implements MoveSrategy {
         // start a tree of moves at every tile
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 3; col++) {
-                if (board.getByPos(row, col).isEmpty()) {
+                Vector2 position = new Vector2(row, col);
+                if (board.getByPos(position).isEmpty()) {
                     
                     // copy board
                     try {
                         Board copy = board.copy();  
                         // place tile in the copy
-                        copy.getByPos(row, col).setOwner(aIPlayer);
+                        copy.getByPos(position).setOwner(aIPlayer);
 
                         // calculate score in new branch
                         MoveScore score = minimax(copy, false);
@@ -171,9 +173,9 @@ public class AggresiveAIStrategy implements MoveSrategy {
                             if (score.possibleWins > bestScore && endScore == 1) {
                                 // get the best move
                                 bestScore = score.possibleWins;
-                                bestMove = new TicTacToeMove(row, col);
+                                bestMove = new TicTacToeMove(position);
                             } else {
-                                bestMove = new TicTacToeMove(row, col);
+                                bestMove = new TicTacToeMove(position);
                             }
                         }
 
@@ -199,12 +201,12 @@ public class AggresiveAIStrategy implements MoveSrategy {
         // checks cols
         for (int row = 0; row < 3; row++) {
             // check for ai
-            if (isAi.test(board, row, 0) && isAi.test(board, row, 1) && isAi.test(board, row, 2)) {
+            if (isAi.test(board, new Vector2(row, 0)) && isAi.test(board, new Vector2(row, 1)) && isAi.test(board, new Vector2(row, 2))) {
                 return 1;
             }
 
             // check for opponent
-            if (isOpponent.test(board, row, 0) && isOpponent.test(board, row, 1) && isOpponent.test(board, row, 2)) {
+            if (isOpponent.test(board, new Vector2(row, 0)) && isOpponent.test(board, new Vector2(row, 1)) && isOpponent.test(board, new Vector2(row, 2))) {
                 return -1;
             }
         }
@@ -213,12 +215,12 @@ public class AggresiveAIStrategy implements MoveSrategy {
         // checks rows
         for (int col = 0; col < 3; col++) {
             // check for ai
-            if (isAi.test(board, 0, col) && isAi.test(board, 1, col) && isAi.test(board, 2, col)) {
+            if (isAi.test(board, new Vector2(0, col)) && isAi.test(board, new Vector2(1, col)) && isAi.test(board, new Vector2(2, col))) {
                 return 1;
             }
 
             // check for opponent
-            if (isOpponent.test(board, 0, col) && isOpponent.test(board, 1, col) && isOpponent.test(board, 2, col)) {
+            if (isOpponent.test(board, new Vector2(0, col)) && isOpponent.test(board, new Vector2(1, col)) && isOpponent.test(board, new Vector2(2, col))) {
                 return -1;
             }
         }
@@ -226,24 +228,24 @@ public class AggresiveAIStrategy implements MoveSrategy {
 
         // checks diagonal top left to bottom right
         // check for ai
-        if (isAi.test(board, 0, 0) && isAi.test(board, 1, 1) && isAi.test(board, 2, 2)) {
+        if (isAi.test(board, new Vector2(0, 0)) && isAi.test(board, new Vector2(1, 1)) && isAi.test(board, new Vector2(2, 2))) {
             return 1;
         }
 
         // check for opponent
-        if (isOpponent.test(board, 0, 0) && isOpponent.test(board, 1, 1) && isOpponent.test(board, 2, 2)) {
+        if (isOpponent.test(board, new Vector2(0, 0)) && isOpponent.test(board, new Vector2(1, 1)) && isOpponent.test(board, new Vector2(2, 2))) {
             return -1;
         }
 
 
         // checks diagonal top right to bottom left
         // check for ai
-        if (isAi.test(board, 2, 0) && isAi.test(board, 1, 1) && isAi.test(board, 0, 2)) {
+        if (isAi.test(board, new Vector2(2, 0)) && isAi.test(board, new Vector2(1, 1)) && isAi.test(board, new Vector2(0, 2))) {
             return 1;
         }
 
         // check for opponent
-        if (isOpponent.test(board, 2, 0) && isOpponent.test(board, 1, 1) && isOpponent.test(board, 0, 2)) {
+        if (isOpponent.test(board, new Vector2(2, 0)) && isOpponent.test(board, new Vector2(1, 1)) && isOpponent.test(board, new Vector2(0, 2))) {
             return -1;
         }
 

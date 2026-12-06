@@ -8,12 +8,10 @@ import app.util.ScannerSingleton;
 import app.util.cliInputFields.CLIIntegerField;
 import app.games.framework.game.Game;
 import app.games.framework.game.GameBuilder;
-import app.games.framework.game.GameMode;
 import app.games.framework.player.Player;
 import app.games.framework.player.PlayerOption;
 import app.uiPages.BasePage;
 import app.uiPages.GamePage;
-import app.uiPages.TournamentPage;
 import app.uiPages.context.Page;
 import app.uiPages.context.PageManager;
 import app.uiPages.context.widgets.Button;
@@ -68,11 +66,11 @@ public class PlayerPage<G extends Game, B extends GameBuilder<G, B>> extends Pag
         super.open();
         
         // check if the mode is tournament or not
-        if (builder.getMode() == GameMode.TOURNAMENT) {
-            continueToTournamentPage();
-        } else {
+        //if (builder.getMode() == GameMode.TOURNAMENT) {
+        //    continueToTournamentPage();
+        //} else {
             continueToGamePage();
-        }
+        //}
     }
 
     /**
@@ -93,17 +91,17 @@ public class PlayerPage<G extends Game, B extends GameBuilder<G, B>> extends Pag
     /**
      * Continues to the tournament page
      */
-    private void continueToTournamentPage() {
-        if (builder.getPlayersToAdd() == 0) {
-            PageManager manager = PageManager.getInstance();
-            Page page = new BasePage(new TournamentPage<G,B>(builder));
-            manager.setCurrentPage(page);
-        } else {
-            removeAll();
-            createSwingUi();
-            revalidate();
-        }
-    }
+    //private void continueToTournamentPage() {
+    //    if (builder.getPlayersToAdd() == 0) {
+    //        PageManager manager = PageManager.getInstance();
+    //        Page page = new BasePage(new TournamentPage<G,B>(builder));
+    //        manager.setCurrentPage(page);
+    //    } else {
+    //        removeAll();
+    //        createSwingUi();
+    //        revalidate();
+    //    }
+    //}
 
     @Override
     public void createCLI() {
@@ -153,11 +151,12 @@ public class PlayerPage<G extends Game, B extends GameBuilder<G, B>> extends Pag
             PlayerOption<? extends Player> player = playerOptions.get(index);
             Button playerButton = new Button(event -> {
                 builder.addPlayer(player);
-                if (builder.getMode() == GameMode.TOURNAMENT) {
-                    continueToTournamentPage();
-                } else {
+                //if (builder.getMode() == GameMode.TOURNAMENT) {
+                //    continueToTournamentPage();
+                //} else {
                     continueToGamePage();
-                }}, 
+                //}
+                }, 
                 player.label());
             options.add(playerButton);
         }
