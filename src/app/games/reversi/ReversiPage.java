@@ -40,18 +40,6 @@ public class ReversiPage extends Page implements GamePage {
 
     private boolean acceptingMoves = false;
 
-    /**
-     * Shows a message when the player clicks an occupied square
-     */
-    private void printInvalidMove() {
-        if (Config.SWING_SUPPORTED) {
-            JOptionPane.showMessageDialog(App.getApplicationFrame(), "That square is occupied. Choose an empty square."
-            );
-        } else {
-            System.out.println("That square is occupied. Choose an empty square.");
-        }
-    }
-
     @Override
     public void createSwingUi() {
         removeAll();
@@ -80,12 +68,6 @@ public class ReversiPage extends Page implements GamePage {
 
                     button.addActionListener(event -> {
                         if (!acceptingMoves) {
-                            return;
-                        }
-
-
-                        if (!board.getByPos(new Vector2(row, col)).isEmpty()) {
-                            printInvalidMove();
                             return;
                         }
 
