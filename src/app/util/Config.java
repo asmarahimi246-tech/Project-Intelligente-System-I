@@ -17,11 +17,11 @@ public class Config {
     /** Port used by the local server. */
     public static final int LOCALPORT = 7789;
     /** IP address of the online server, or {@code null} if not configured. */
-    public static final String ONLINEIP = null;
+    public static final String ONLINEIP = "20.61.215.167";
     /** Port used by the online server. */
-    public static final int ONLINEPORT = 7789;
+    public static final int ONLINEPORT = 8023;
     /** Whether debug mode is enabled. */
-    public static final boolean DEBUG = true;
+    public static final boolean DEBUG = false;
 
     // swing
     /** Whether the Swing user interface is supported. */
@@ -64,13 +64,13 @@ public class Config {
 
     // server
     /** The team name */
-    public static final String TEAM_NAME = "ITV2S2";
+    public static final String TEAM_NAME = "Groep2";
     /** The default timout in miliseconds */
-    public static final long DEFAULT_TIMEOUT = 30000;
+    public static final long DEFAULT_TIMEOUT = Integer.MAX_VALUE;
     /** The turnlimit in miliseconds */
-    public static final long ONLINE_TURNLIMIT = 1000000;
+    public static final long ONLINE_TURNLIMIT = Integer.MAX_VALUE;
     /** The turnlimit in miliseconds */
-    public static final long TOURNAMENT_TURNLIMIT = 5000;
+    public static final long TOURNAMENT_TURNLIMIT = Integer.MAX_VALUE;
     /** How long to wait for a match in miliseconds */
-    public static final long MATCH_TIMEOUT = 360000;
+    public static final long MATCH_TIMEOUT = Integer.MAX_VALUE;
 }
