@@ -20,9 +20,11 @@ public class ReversiBitboardController {
      * Places a tile at the position
      * 
      * TODO: tile flipping
+     * @param position the position a tile is placed at
      * @param playerBoard the board of the player
      * @param opponentBoard the board of the opponent
-     * @param position the position
+     * 
+     * @return returns a new board with the tile placed
      */
     public long placeTile(Vector2 position, long playerBoard, long opponentBoard) {
 
@@ -36,6 +38,16 @@ public class ReversiBitboardController {
         playerBoard |= 1L << (y*dimensions.x() + x);
 
         return playerBoard;
+    }
+
+    /**
+     * Get flipped tiles
+     * TODO:
+     * 
+     * @return 0
+     */
+    public long getFLipped () {
+        return 0;
     }
     
     /**

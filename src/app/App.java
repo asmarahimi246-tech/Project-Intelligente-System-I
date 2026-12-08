@@ -9,6 +9,7 @@ import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 
 import app.uiPages.LoadingPage;
+import app.uiPages.MainPage;
 import app.uiPages.context.Page;
 import app.uiPages.context.PageManager;
 import app.util.Config;
@@ -80,14 +81,13 @@ public class App {
                         SwingUtilities.invokeAndWait(() -> setContentPane(page));
                     } catch (InvocationTargetException e) {
                         // EDT threw an exception
-                        System.err.println("Something went wrong.");
-                        System.err.println("Turning off swing. and using cli as fallback.");
+                        Logger.logErr("Something went wrong. Turning off swing. and using cli as fallback.\n ", e);
                         e.printStackTrace();
                         applicationFrame.dispose();
                         Config.SWING_SUPPORTED = false;
                     } catch (InterruptedException e) {
                         // thread interupted
-                        System.err.println("Something went wrong.");
+                        Logger.logErr("Something went wrong.", e);
                         e.printStackTrace();
                         close();
                         break;
@@ -97,11 +97,15 @@ public class App {
                 Logger.logDebug("current page: " + page.toString());
 
                 // open the page 
-                page.open();
+                try {
+                    page.open();   
+                } catch (Exception e) {
+                    Logger.logErr("uncaught error in a page: returning to main page", e);
+                    manager.setCurrentPage(new MainPage());
+                }
             }
         } catch (InterruptedException e) {
-            System.err.println("Something went wrong. Manager got interupted.");
-            e.printStackTrace(System.err);
+            Logger.logErr("Something went wrong. Manager got interupted.", e);
         }
 
         if (Config.SWING_SUPPORTED) {

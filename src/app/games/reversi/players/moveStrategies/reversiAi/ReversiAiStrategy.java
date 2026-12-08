@@ -14,6 +14,7 @@ import app.games.reversi.model.ReversiMove;
 import app.games.framework.components.BitboardFactory;
 import app.games.reversi.players.moveStrategies.reversiAi.model.ReversiBitboardController;
 import app.games.reversi.players.moveStrategies.reversiAi.model.ReversiBitboardEvaluator;
+import app.util.Logger;
 
 /**
  * RandomAiStrategy
@@ -31,6 +32,10 @@ public class ReversiAiStrategy implements MoveSrategy {
      * TODO: check if index to vector possition is correct (might be a pain)
      * 
      * TODO: check if exact solving has correct logical thinking behind it
+     * 
+     * @param depth the depth to search to
+     * @param currentBoard the current board
+     * @param opponentBoard the opponent board
      * 
      * @return the score it calculated
      */
@@ -101,6 +106,11 @@ public class ReversiAiStrategy implements MoveSrategy {
     /**
      * Gets the best move
      * 
+     * @param board the current board
+     * @param aiBoard the ai bitboard
+     * @param opponentBoard the opponent bitboard
+     * 
+     * 
      * @return the best move
      */
     public ReversiMove getBestMove (ReversiBoard board, long aiBoard, long opponentBoard) {
@@ -159,6 +169,12 @@ public class ReversiAiStrategy implements MoveSrategy {
         BitboardFactory opponentBoardFactory = new BitboardFactory(board, opponentPredicate);
         opponentBoard = opponentBoardFactory.getBoard();
 
-        return getBestMove((ReversiBoard) board, aiBoard, opponentBoard);
+        // get the best move
+        ReversiMove move = getBestMove((ReversiBoard) board, aiBoard, opponentBoard);
+
+        Vector2 possition = move.position();
+        Logger.logDebug(possition.toString());
+        
+        return move;
     }
 }

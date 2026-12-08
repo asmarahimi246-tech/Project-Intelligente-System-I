@@ -179,8 +179,7 @@ public class Client {
             writer.println("bye");
             socket.close();
         } catch (IOException e) {
-            // TODO Auto-generated catch block
-            e.printStackTrace();
+            Logger.logErr("client crashed while closing", e);
         }
     }
 
@@ -207,7 +206,7 @@ public class Client {
                 name = nameGenerator.getName();
             }
         } catch (TimeLimitExceededException e) {
-            System.err.println("no player list found");
+            Logger.logErr("no player list found", e);
             Thread.currentThread().interrupt();
         }
     }

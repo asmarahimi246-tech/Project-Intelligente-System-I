@@ -11,7 +11,7 @@ package app.games.reversi.players.moveStrategies.reversiAi.model;
  *              Usage: for calculating the heuristics
  */
 public class ReversiBitboardEvaluator {
-    private static final int[][] staticWeights = {
+    private static final int[][] STATIC_WEIGHTS = {
         {1,0,0,0,0,0,0,1},
         {0,0,0,0,0,0,0,0},
         {0,0,0,0,0,0,0,0},
@@ -67,7 +67,8 @@ public class ReversiBitboardEvaluator {
      * Gets a score using static weights
      * 
      * @param board the board to check
-     * @return
+     * 
+     * @return the ampunt of corners
      */
     private int getCornerScore(long board) {
     int score = 0;
@@ -78,7 +79,7 @@ public class ReversiBitboardEvaluator {
 
         int x = index % 8;
         int y = index / 8;
-        score += staticWeights[y][x];
+        score += STATIC_WEIGHTS[y][x];
     }
 
     return score;

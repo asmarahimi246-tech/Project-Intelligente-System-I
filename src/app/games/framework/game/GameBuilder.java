@@ -14,6 +14,7 @@ import app.games.framework.player.PlayerOption;
 import app.network.Client;
 import app.uiPages.context.Page;
 import app.util.Config;
+import app.util.Logger;
 
 /**
  * <pre>
@@ -205,7 +206,11 @@ public abstract class GameBuilder<G extends Game, B extends GameBuilder<G, B>> {
     public B prepare() {
 
         if (mode != GameMode.LOCAL) {
-            startOnlineMode();
+            try {
+                startOnlineMode();
+            } catch (IllegalStateException e) {
+                Logger.logErr("error while starting online mode", e);
+            }
         }
 
         if (mode == GameMode.ONLINE) {
@@ -237,7 +242,7 @@ public abstract class GameBuilder<G extends Game, B extends GameBuilder<G, B>> {
             } else {
                 if (Config.ONLINEIP == null) {
                     throw new IllegalStateException(
-                            "ONLINEIP is niet ingesteld in Config.java"
+                            "ONLINEIP is not setup correctly in Config.java"
                     );
                 }
                 socket = new Socket(
@@ -247,10 +252,9 @@ public abstract class GameBuilder<G extends Game, B extends GameBuilder<G, B>> {
             }
             client = new Client(socket);
         } catch (Exception e) {
-            // TODO: handle exception
             throw new IllegalStateException(
-                    "Kan geen verbinding maken met de gameserver. " +
-                            "Controleer het IP-adres en de poort.",
+                    "Cant make a connection with the server. " +
+                            "check the IP address and port.",
                     e
             );
         }
