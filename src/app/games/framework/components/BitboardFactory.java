@@ -11,14 +11,9 @@ import app.games.framework.game.mathComponents.Vector2;
  * Sources:
  * Bitboard: https://www.youtube.com/watch?v=MzfQ8H16n0M
  */
-public class Bitboard {
+public class BitboardFactory {
     private Vector2 dimensions;
     long tiles = 0x0000000000000000L;
-
-    // edge masks to prevent wrapping between H-file and A-file
-    // used for diagonal checks
-    static final long NOT_A_FILE = 0xFEFEFEFEFEFEFEFEL;
-    static final long NOT_H_FILE = 0x7F7F7F7F7F7F7F7FL;
 
     /**
      * Makes a bitboard from normal board based on a condition
@@ -26,7 +21,7 @@ public class Bitboard {
      * @param board the board to read
      * @param whenOne the condition
      */
-    public Bitboard(Board board, Predicate<Tile> whenOne) {
+    public BitboardFactory(Board board, Predicate<Tile> whenOne) {
         dimensions = board.dimensions;
 
         if (dimensions.x() > 8 || dimensions.y() > 8) {
@@ -62,5 +57,14 @@ public class Bitboard {
         }
 
         tiles |= 1L << (y*dimensions.x() + x);
+    }
+    
+    /**
+     * Gets the board
+     * 
+     * @return the board
+     */
+    public long getBoard() {
+        return tiles;
     }
 }
