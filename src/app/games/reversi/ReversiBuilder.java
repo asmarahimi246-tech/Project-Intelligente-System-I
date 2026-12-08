@@ -12,7 +12,7 @@ import app.games.reversi.players.LocalPlayer;
 import app.games.reversi.players.OnlineOpponent;
 import app.games.reversi.players.OnlinePlayer;
 import app.games.reversi.players.moveStrategies.UserStrategy;
-import app.games.reversi.players.moveStrategies.reversiAi.RandomAiStrategy;
+import app.games.reversi.players.moveStrategies.RandomAiStrategy;
 import app.util.Config;
 import app.util.Logger;
 
