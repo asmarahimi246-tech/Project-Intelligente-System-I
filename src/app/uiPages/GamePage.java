@@ -5,6 +5,7 @@ import java.awt.GridLayout;
 import app.games.framework.game.Game;
 import app.games.framework.game.GameBuilder;
 import app.games.framework.game.GameMode;
+import app.games.framework.game.GameState;
 import app.uiPages.context.Page;
 import app.uiPages.context.PageManager;
 import app.util.Config;
@@ -118,15 +119,16 @@ public class GamePage<G extends Game, B extends GameBuilder<G, B>> extends Page 
                             game.close();
                         }
                         return;
-                    // other error happened
-                    // rebuild the game
-                    // TODO: a way to know what error
-                    } else {
-                        if (game != null) {
-                            Logger.logErr(game.state.getStatus() + game.state.getDetail());
-                            game.close();
-                        }
+
+                    } else if (game != null && game.state.getStatus() == GameState.States.FAIL) {
+                        // error happened
+                        // rebuild the game
+                        Logger.logErr(game.state.getStatus() + game.state.getDetail());
+                        game.close();
                         continue;
+                    } else {
+                        // error happened that wasnt handled correctly
+                        throw e;
                     }
                 }
                 Logger.logDebug("game end");
@@ -142,6 +144,15 @@ public class GamePage<G extends Game, B extends GameBuilder<G, B>> extends Page 
         };
 
         gameThread = new Thread(gameRunnable);      
+
+        gameThread.setUncaughtExceptionHandler((thread, error) -> {
+            Logger.logErr("game crash: game had an incorectly handled error: " + error + "\n returning to main menu");
+            error.printStackTrace();
+            close();
+            PageManager manager = PageManager.getInstance();
+            Page page = new MainPage();
+            manager.setCurrentPage(page);
+        });
 
         gameThread.start();
 
