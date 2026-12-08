@@ -10,6 +10,7 @@ import app.games.framework.move.Move;
 import app.games.framework.game.mathComponents.Vector2;
 import app.games.framework.move.MoveSrategy;
 import app.games.framework.player.Player;
+import app.games.reversi.model.ReversiBoard;
 import app.games.reversi.model.ReversiMove;
 import app.games.framework.components.BitboardFactory;
 import app.games.reversi.players.moveStrategies.reversiAi.model.ReversiBitboardController;
@@ -18,12 +19,39 @@ import app.games.reversi.players.moveStrategies.reversiAi.model.ReversiBitboardC
  * RandomAiStrategy
  */
 public class ReversiAiStrategy implements MoveSrategy {
+    private Player ai;
     private long aiBoard;
     private long opponentBoard;
     private final ReversiBitboardController controller = new ReversiBitboardController();
 
+    /**
+     * Does a negamax to calculate the score of a board state
+     * 
+     * @return the score it calculated
+     */
+    private int negaMax() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'negaMax'");
+    }
+
+    /**
+     * Gets the best move
+     * @return
+     */
+    public Move getBestMove (ReversiBoard board) {
+        ArrayList<Tile> tiles = board.getValidTilesToPlaceOn(ai);
+        for (Tile tile : tiles) {
+            long tileBoard = aiBoard;
+            controller.placeTile(tile.position, tileBoard);
+            int score = negaMax();
+        }
+        return null;
+    }
+
     @Override
     public Move getMove(Board board, Player player) {
+        ai = player;
+
         // get the tiles of the ai using a predicate
         Predicate<Tile> aiPredicate = (Tile tile) -> {
             if (tile.getOwner() == player ) {
@@ -46,6 +74,6 @@ public class ReversiAiStrategy implements MoveSrategy {
         BitboardFactory opponentBoardFactory = new BitboardFactory(board, opponentPredicate);
         opponentBoard = opponentBoardFactory.getBoard();
 
-        return null;
+        return getBestMove((ReversiBoard) board);
     }
 }
