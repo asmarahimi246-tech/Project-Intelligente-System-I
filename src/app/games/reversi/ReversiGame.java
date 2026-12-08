@@ -124,11 +124,12 @@ public class ReversiGame extends Game {
 
                 if (model.isGameOver()) {
                     Player winner = model.getWinner();
+                    ReversiPage view = (ReversiPage) page;
 
                     if (winner == null) {
-                        System.out.println("draw!");
+                        view.showResult("draw!");
                     } else {
-                        System.out.println(winner.getName() + " wins!");
+                        view.showResult(winner.getName() + " wins!");
                     }
                 }
 

@@ -5,6 +5,7 @@ import java.util.concurrent.BlockingQueue;
 import java.util.ArrayList;
 import java.util.Scanner;
 
+import java.awt.BorderLayout;
 import java.awt.GridLayout;
 import java.awt.Color;
 import java.awt.Font;
@@ -13,6 +14,8 @@ import javax.swing.SwingUtilities;
 import javax.swing.BorderFactory;
 import javax.swing.JOptionPane;
 import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
 
 import app.App;
 import app.games.framework.game.mathComponents.Vector2;
@@ -35,27 +38,18 @@ import app.games.framework.player.Player;
  */
 public class ReversiPage extends Page implements GamePage {
     private ReversiGame game;
+    private final JLabel scoreLabel = new JLabel();
     private final JButton[][] buttons = new JButton[8][8];
     private final BlockingQueue<ReversiMove> moves = new ArrayBlockingQueue<>(1);
 
     private boolean acceptingMoves = false;
 
-    /**
-     * Shows a message when the player clicks an occupied square
-     */
-    private void printInvalidMove() {
-        if (Config.SWING_SUPPORTED) {
-            JOptionPane.showMessageDialog(App.getApplicationFrame(), "That square is occupied. Choose an empty square."
-            );
-        } else {
-            System.out.println("That square is occupied. Choose an empty square.");
-        }
-    }
-
     @Override
     public void createSwingUi() {
         removeAll();
-        setLayout(new GridLayout(8, 8));
+        setLayout(new BorderLayout());
+
+        JPanel boardPanel = new JPanel(new GridLayout(8, 8));
 
         for (int i = 0; i < 8 * 8; i++) {
             JButton button = new JButton();
@@ -83,12 +77,6 @@ public class ReversiPage extends Page implements GamePage {
                             return;
                         }
 
-
-                        if (!board.getByPos(new Vector2(row, col)).isEmpty()) {
-                            printInvalidMove();
-                            return;
-                        }
-
                         acceptingMoves = false;
                         refreshBoard();
 
@@ -97,8 +85,12 @@ public class ReversiPage extends Page implements GamePage {
                 }
             }
 
-            add(button);
+            boardPanel.add(button);
         }
+
+        scoreLabel.setFont(new Font("Arial", Font.BOLD, 32));
+        add(scoreLabel, BorderLayout.NORTH);
+        add(boardPanel, BorderLayout.CENTER);
 
         refreshBoard();
     }
@@ -108,6 +100,8 @@ public class ReversiPage extends Page implements GamePage {
      */
     private void refreshBoard() {
         Board board = game.model.getBoard();
+        int black = 0;
+        int white = 0;
 
         for (int row = 0; row < 8; row++) {
             for (int col = 0; col < 8; col++) {
@@ -116,11 +110,20 @@ public class ReversiPage extends Page implements GamePage {
                 if (owner == null) {
                     buttons[row][col].setText("");
                 } else {
+                    Color color = getColor(owner);
                     buttons[row][col].setText("\u25CF"); // For the dot ●
-                    buttons[row][col].setForeground(getColor(owner));
+                    buttons[row][col].setForeground(color);
+
+                    if (color == Color.BLACK) {
+                        black++;
+                    } else {
+                        white++;
+                    }
                 }
             }
         }
+
+        scoreLabel.setText("Black: " + black + "   White: " + white);
     }
 
     /**
