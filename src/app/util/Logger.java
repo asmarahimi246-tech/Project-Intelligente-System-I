@@ -1,5 +1,12 @@
 package app.util;
 
+import java.awt.HeadlessException;
+
+import javax.swing.JOptionPane;
+import javax.swing.SwingUtilities;
+
+import app.App;
+
 /**
  * very simple
  * Logger
@@ -24,5 +31,16 @@ public class Logger {
      */
     public static void logErr(String message) {
         System.err.println(message);
+        try {
+            if (Config.SWING_SUPPORTED) {
+                SwingUtilities.invokeLater(() -> {
+                    JOptionPane.showMessageDialog(App.getApplicationFrame(), message,"Error",JOptionPane.ERROR_MESSAGE);
+                });
+            }
+        } catch (HeadlessException e) {
+            System.err.println("swing crashed");
+            Config.SWING_SUPPORTED = false;
+        }
+
     }
 }
