@@ -20,10 +20,11 @@ public class ReversiBitboardController {
      * Places a tile at the position
      * 
      * TODO: tile flipping
-     * 
+     * @param playerBoard the board of the player
+     * @param opponentBoard the board of the opponent
      * @param position the position
      */
-    public long placeTile(Vector2 position, long board) {
+    public long placeTile(Vector2 position, long playerBoard, long opponentBoard) {
 
         int x = (int) position.x();
         int y = (int) position.y();
@@ -32,8 +33,20 @@ public class ReversiBitboardController {
             throw new IlligalBoardStateException("position must be within the board");
         }
 
-        board |= 1L << (y*dimensions.x() + x);
+        playerBoard |= 1L << (y*dimensions.x() + x);
 
-        return board;
+        return playerBoard;
+    }
+    
+    /**
+     * Gets valid moves
+     * 
+     * @param playerBoard the board of the player
+     * @param opponentBoard the board of the opponent
+     * @return a board with all valid moves for the player being 1
+     */
+    public long getMoves(long playerBoard, long opponentBoard) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'getMoves'");
     }
 }
