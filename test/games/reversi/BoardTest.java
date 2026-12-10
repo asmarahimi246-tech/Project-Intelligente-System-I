@@ -4,11 +4,13 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.ArrayList;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import app.games.framework.components.BitboardFactory;
 import app.games.framework.components.Tile;
 import app.games.framework.game.mathComponents.Vector2;
 import app.games.reversi.model.ReversiBoard;

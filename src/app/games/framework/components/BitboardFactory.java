@@ -48,7 +48,7 @@ public class BitboardFactory {
      * 
      * @param position the position
      */
-    public void placeTile(Vector2 position) {
+    private void placeTile(Vector2 position) {
         int x = position.x();
         int y = position.y();
 

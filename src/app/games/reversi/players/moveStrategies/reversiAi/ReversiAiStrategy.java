@@ -89,7 +89,8 @@ public class ReversiAiStrategy implements MoveSrategy {
 
             // place using position vector
             Vector2 position = new Vector2(x, y);
-            long newBoard = controller.placeTile(position, currentBoard, opponentBoard);
+            long newBoard = controller.placeTile(position, currentBoard);
+            // TODO: flip
 
             // the negamax thing
             // an opponent move has the inverse score of a player move
@@ -126,7 +127,8 @@ public class ReversiAiStrategy implements MoveSrategy {
         for (int depth : depths) {
             for (Tile tile : tiles) {
                 // player does move
-                long newBoard = controller.placeTile(tile.position, aiBoard, opponentBoard);
+                long newBoard = controller.placeTile(tile.position, aiBoard);
+                //TODO: flip
 
                 // get score from opponent doing move
                 int score = -negaMax(depth, opponentBoard, newBoard);
