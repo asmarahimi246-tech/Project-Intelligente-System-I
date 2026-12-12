@@ -76,7 +76,7 @@ public class ServerListener implements Runnable {
 
                 // sort by type
                 if (message.getType() == MessageType.ERR) {
-                    System.err.println("[error] " + message);
+                    Logger.logErr("error from server" + rawMessage);
                     errorFlag = true;
                     synchronized (messageMonitor) {
                         messageMonitor.notifyAll();

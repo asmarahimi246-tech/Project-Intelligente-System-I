@@ -9,6 +9,7 @@ import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 
 import app.uiPages.LoadingPage;
+import app.uiPages.MainPage;
 import app.uiPages.context.Page;
 import app.uiPages.context.PageManager;
 import app.util.Config;
@@ -34,6 +35,12 @@ public class App {
      * for example the server listener
      */
     private static volatile boolean RUNNING;
+
+    /**
+     * True if the app is stuck
+     */
+    public static volatile boolean STUCK = false;
+
     /**
      * The application frame of the app
      */
@@ -80,14 +87,13 @@ public class App {
                         SwingUtilities.invokeAndWait(() -> setContentPane(page));
                     } catch (InvocationTargetException e) {
                         // EDT threw an exception
-                        System.err.println("Something went wrong.");
-                        System.err.println("Turning off swing. and using cli as fallback.");
+                        Logger.logErr("Something went wrong. Turning off swing. and using cli as fallback.\n ", e);
                         e.printStackTrace();
                         applicationFrame.dispose();
                         Config.SWING_SUPPORTED = false;
                     } catch (InterruptedException e) {
                         // thread interupted
-                        System.err.println("Something went wrong.");
+                        Logger.logErr("Something went wrong.", e);
                         e.printStackTrace();
                         close();
                         break;
@@ -97,11 +103,15 @@ public class App {
                 Logger.logDebug("current page: " + page.toString());
 
                 // open the page 
-                page.open();
+                try {
+                    page.open();   
+                } catch (Exception e) {
+                    Logger.logErr("uncaught error in a page: returning to main page", e);
+                    manager.setCurrentPage(new MainPage());
+                }
             }
         } catch (InterruptedException e) {
-            System.err.println("Something went wrong. Manager got interupted.");
-            e.printStackTrace(System.err);
+            Logger.logErr("Something went wrong. Manager got interupted.", e);
         }
 
         if (Config.SWING_SUPPORTED) {
@@ -109,10 +119,6 @@ public class App {
         }
 
         Logger.logDebug("application closing");
-
-        // force it when stuck
-        // TODO: actualy make it so this isnt needed
-        // System.exit(0);
     }
 
     /**
@@ -132,11 +138,45 @@ public class App {
 
         // close the manager
         manager.close();
-        RUNNING = false;
 
         
         // close the scanner
         ScannerSingleton.closeInstance();
+
+        // check if all threads closed correctly
+        for (Thread t : Thread.getAllStackTraces().keySet()) {
+
+            // ignoring current thread
+            if (t != Thread.currentThread() && t.isAlive() && !t.isDaemon()) {
+
+                // ignore main and swing
+                String name = t.getName();
+                if (name.equals("main")
+                    || name.equals("app.Main.main()")
+                    || name.startsWith("AWT-")
+                    || name.startsWith("DestroyJavaVM")) {
+                    continue;
+                }
+
+                Logger.logErr(t.getName() + " still open (did you correctly send an interupt?) \n giving " + t.getName() + " a second chance to close");
+
+                // give the thread a second chance
+                t.interrupt();
+                try {
+                    Thread.sleep(200);
+                } catch (InterruptedException ignored) {
+                    Thread.currentThread().interrupt();
+                }
+
+                // app cant close correctly
+                if (t.isAlive()) {
+                    STUCK = true;
+                    Logger.logErr(t.getName() + " didnt close correctly (probably stuck in an error)");
+                }
+            }
+        }
+
+        RUNNING = false;
     }
 
     /**

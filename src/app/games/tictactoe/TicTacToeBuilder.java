@@ -117,7 +117,9 @@ public class TicTacToeBuilder extends GameBuilder<TicTacToeGame,TicTacToeBuilder
     @Override 
     public void close() {
         if (mode == GameMode.ONLINE || mode == GameMode.TOURNAMENT) {
-            client.close();
+            if (client != null) {
+                client.close();
+            }
         }
     }
 

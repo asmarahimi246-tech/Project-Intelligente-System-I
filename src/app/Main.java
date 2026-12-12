@@ -3,6 +3,7 @@ package app;
 import app.uiPages.MainPage;
 import app.uiPages.context.Page;
 import app.uiPages.context.PageManager;
+import app.util.Logger;
 
 import java.io.IOException;
 
@@ -30,5 +31,11 @@ public class Main {
         // make an app and run it
         App app = new App();
         app.run();
+
+        // check if app is stuck
+        if (App.STUCK) {
+            // force close app 
+            System.exit(1);
+        }
     }
 }

@@ -71,11 +71,7 @@ public class GamePage<G extends Game, B extends GameBuilder<G, B>> extends Page 
 
     @Override
     public void open() {
-        builder.prepare();
-
-        //TODO: discus
-        //idee this
-        //TODO: game states icluding a failed state
+        builder.prepare();   
 
         // run in tournament mode
         Runnable gameRunnable = () -> {
@@ -123,7 +119,7 @@ public class GamePage<G extends Game, B extends GameBuilder<G, B>> extends Page 
                     } else if (game != null && game.state.getStatus() == GameState.States.FAIL) {
                         // error happened
                         // rebuild the game
-                        Logger.logErr(game.state.getStatus() + game.state.getDetail());
+                        Logger.logErr(game.state.getStatus() + game.state.getDetail(), e);
                         game.close();
                         continue;
                     } else {
@@ -143,7 +139,15 @@ public class GamePage<G extends Game, B extends GameBuilder<G, B>> extends Page 
             }
         };
 
-        gameThread = new Thread(gameRunnable);      
+        gameThread = new Thread(gameRunnable, "game thread");      
+
+        gameThread.setUncaughtExceptionHandler((thread, error) -> {
+            Logger.logErr("game crash: game had an incorectly handled error: " + error + "\n returning to main menu", error);
+            close();
+            PageManager manager = PageManager.getInstance();
+            Page page = new MainPage();
+            manager.setCurrentPage(page);
+        });
 
         gameThread.setUncaughtExceptionHandler((thread, error) -> {
             Logger.logErr("game crash: game had an incorectly handled error: " + error + "\n returning to main menu");

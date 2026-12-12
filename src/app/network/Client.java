@@ -72,7 +72,7 @@ public class Client {
         this.listener = new ServerListener(reader, okQueue, svrList, () -> closing.get(), messageMonitor);
 
         //place it on a thread and start it
-        Thread thread = new Thread(listener);
+        Thread thread = new Thread(listener, "lister thread");
         thread.start();
     }
 
@@ -100,7 +100,7 @@ public class Client {
         boolean ok = false;
         try {
             if (listener.isError()) {
-                System.err.println("Error received from server");
+                Logger.logErr("Error received from server");
                 throw new InterruptedException();
             }
             if (listener.okQueue.poll(Config.DEFAULT_TIMEOUT, TimeUnit.MILLISECONDS) != null) {
@@ -130,7 +130,7 @@ public class Client {
 
         try {
             if (listener.isError()) {
-                System.err.println("Error received from server");
+                Logger.logErr("Error received from server");
                 throw new InterruptedException();
             }
             
@@ -179,8 +179,7 @@ public class Client {
             writer.println("bye");
             socket.close();
         } catch (IOException e) {
-            // TODO Auto-generated catch block
-            e.printStackTrace();
+            Logger.logErr("client crashed while closing", e);
         }
     }
 
@@ -207,7 +206,7 @@ public class Client {
                 name = nameGenerator.getName();
             }
         } catch (TimeLimitExceededException e) {
-            System.err.println("no player list found");
+            Logger.logErr("no player list found", e);
             Thread.currentThread().interrupt();
         }
     }

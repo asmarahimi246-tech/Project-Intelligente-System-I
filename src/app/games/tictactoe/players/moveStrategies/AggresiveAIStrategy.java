@@ -182,7 +182,7 @@ public class AggresiveAIStrategy implements MoveSrategy {
                     // check for a dirrect win
                     //int directWinScore = evaluateBoard(board); 
                     } catch (IlligalBoardStateException e) {
-                        Logger.logErr("Board is null");
+                        Logger.logErr("Board is null", e);
                     }
                 }
             }
