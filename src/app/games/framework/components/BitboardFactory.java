@@ -49,8 +49,8 @@ public class BitboardFactory {
      * @param position the position
      */
     private void placeTile(Vector2 position) {
-        int x = position.x();
-        int y = position.y();
+        int x = dimensions.x() - position.x() - 1;
+        int y = dimensions.y() - position.y() - 1;
 
         if (x < 0 || x >= dimensions.x() || y < 0 || y >= dimensions.y()) {
             throw new IlligalBoardStateException("position must be within the board");

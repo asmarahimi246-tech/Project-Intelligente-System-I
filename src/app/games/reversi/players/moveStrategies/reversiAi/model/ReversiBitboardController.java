@@ -25,9 +25,23 @@ public class ReversiBitboardController {
      * @return a binary string
      */
     public String toString(long board) {
-        return String.format("%64s", Long.toBinaryString(board)).replace(' ', '0');
+        int height = dimensions.y();
+        int width = dimensions.x();
+
+        String bits = String.format("%" + (width * height) + "s",Long.toBinaryString(board)).replace(' ', '0');
+
+        StringBuilder result = new StringBuilder();
+        for (int row = 0; row < height; row++) {
+            int start = row * width;
+            result.append(bits, start, start + width);
+
+            if (row < height - 1) {
+                result.append('\n');
+            }
+        }
+
+        return result.toString();
     }
-    
     /**
      * Places a tile at the position
      * 
@@ -39,8 +53,8 @@ public class ReversiBitboardController {
      */
     public long placeTile(Vector2 position, long board) {
 
-        int x = (int) position.x();
-        int y = (int) position.y();
+        int x = dimensions.x() - position.x() - 1;
+        int y = dimensions.y() - position.y() - 1;
 
         if (x < 0 || x >= dimensions.x() || y < 0 || y >= dimensions.y()) {
             throw new IlligalBoardStateException("position must be within the board");
@@ -62,19 +76,24 @@ public class ReversiBitboardController {
      * @return 0
      */
     public long getFLipped (Vector2 position, long playerBoard, long opponentBoard) {
-        // 0 0 0 0 
-        // 0 0 0 0
-        // 0 0 1 0
-        // 0 0 0 0
-        //
         // make board from move
         long tiles = 0x0000000000000000L;
-        long possitionBoard = placeTile(position, tiles);
+        long tile= placeTile(position, tiles);
 
-        //for (Vector2 dir : dirs) {
-        //    while (!())
-        //}
-        throw new UnsupportedOperationException("Unimplemented method 'getFliped'");
+        for (Vector2 dir : dirs) {
+            // get neighbor
+            long neighbor;
+            int delta = dir.y() * dimensions.x() + dir.x();
+            if (delta >= 0) {
+                neighbor = tile << delta;
+            } else {
+                neighbor = tile >>> -delta;
+            }
+
+            // get flipped tiles for this direction
+            tiles |= validMovesRaycast(neighbor, dir, playerBoard, opponentBoard, 0x0000000000000000L);
+        }
+        return tiles;
     }
     
     /**
@@ -119,7 +138,7 @@ public class ReversiBitboardController {
                             continue;
 
                         // do raycast
-                        } else if (validMovesRaycast(neighbor, dir, playerBoard, opponentBoard)) {
+                        } else if (validMovesRaycast(neighbor, dir, playerBoard, opponentBoard, 0x0000000000000000L) != 0) {
                             validTiles |= tile;
                             // only one valid move is needed
                             break;
@@ -139,22 +158,38 @@ public class ReversiBitboardController {
      * @param direction the direction the raycast travels in
      * @param playerBoard the board of the player
      * @param opponentBoard the board of the opponent
+     * @param raycast the ray
      * 
-     * @return the true if the starting possition is valid
+     * @return a raycast to the player if it hit the player
      */
-    private boolean validMovesRaycast(long tile, Vector2 direction, long playerBoard, long opponentBoard) {        
+    private long validMovesRaycast(long tile, Vector2 direction, long playerBoard, long opponentBoard, long raycast) {        
         // base cases
         if ((tile & playerBoard) != 0) {
             // hit player tile
-            return true;
+            return raycast;
         } else if ((tile & opponentBoard) == 0) {
             // hit empty tile
-            return false;
+            return 0;
         }
 
-        int delta = direction.y() * 8 + direction.x();
+        int square = Long.numberOfTrailingZeros(tile);
+        int row = square / dimensions.y();
+        int col = square % dimensions.x();
+
+        int nextRow = row + direction.y();
+        int nextCol = col + direction.x();
+
+        if (nextRow < 0 || nextRow >= dimensions.y() || nextCol < 0 || nextCol >= dimensions.x()) {
+            // ray reached the board edge
+            return 0;
+        }
+
+        // add tile to ray
+        raycast |= tile;
 
         // move in raycast direction
+        int delta = direction.y() * dimensions.x() + direction.x();
+
         if (delta >= 0) {
             tile = tile << delta;
         } else {
@@ -162,6 +197,6 @@ public class ReversiBitboardController {
         }
 
         // continue the raycast
-        return validMovesRaycast(tile, direction, playerBoard, opponentBoard);
+        return validMovesRaycast(tile, direction, playerBoard, opponentBoard, raycast);
     }
 }
