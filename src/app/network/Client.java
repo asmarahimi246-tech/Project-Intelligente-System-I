@@ -72,7 +72,7 @@ public class Client {
         this.listener = new ServerListener(reader, okQueue, svrList, () -> closing.get(), messageMonitor);
 
         //place it on a thread and start it
-        Thread thread = new Thread(listener);
+        Thread thread = new Thread(listener, "lister thread");
         thread.start();
     }
 
@@ -100,7 +100,7 @@ public class Client {
         boolean ok = false;
         try {
             if (listener.isError()) {
-                System.err.println("Error received from server");
+                Logger.logErr("Error received from server");
                 throw new InterruptedException();
             }
             if (listener.okQueue.poll(Config.DEFAULT_TIMEOUT, TimeUnit.MILLISECONDS) != null) {
@@ -130,7 +130,7 @@ public class Client {
 
         try {
             if (listener.isError()) {
-                System.err.println("Error received from server");
+                Logger.logErr("Error received from server");
                 throw new InterruptedException();
             }
             

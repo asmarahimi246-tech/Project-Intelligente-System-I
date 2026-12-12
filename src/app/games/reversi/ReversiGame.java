@@ -118,9 +118,10 @@ public class ReversiGame extends Game {
             try {
                 model.placeMove((ReversiMove) move);
 
-                System.out.println("score:");
-                System.out.println(players.get(0).getName() + ": " + model.getScore(players.get(0)));
-                System.out.println(players.get(1).getName() + ": " + model.getScore(players.get(1)));
+                //TODO: in page
+                //System.out.println("score:");
+                //System.out.println(players.get(0).getName() + ": " + model.getScore(players.get(0)));
+                //System.out.println(players.get(1).getName() + ": " + model.getScore(players.get(1)));
 
                 if (model.isGameOver()) {
                     Player winner = model.getWinner();
@@ -133,7 +134,7 @@ public class ReversiGame extends Game {
                 }
 
             } catch (InvalidMoveException e) {
-                System.out.println("invalid move");
+                Logger.logErr("recoverable invalid move", e);
 
                 Player currentPlayer = model.getCurrentPlayer();
                 currentPlayer.doMove(this);

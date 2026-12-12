@@ -1,6 +1,5 @@
 package app.games.reversi.players.moveStrategies.reversiAi;
 
-import java.util.ArrayList;
 import java.util.function.Predicate;
 
 import app.games.framework.components.Board;
@@ -22,25 +21,24 @@ import app.util.Logger;
  *      Negamax: https://chessprogramming.org/Negamax
  */
 public class ReversiAiStrategy implements MoveSrategy {
-    private Player ai;
     private final ReversiBitboardController controller = new ReversiBitboardController();
     private final ReversiBitboardEvaluator evaluator = new ReversiBitboardEvaluator();
+
+    // returning tuples takes performace
+    private long bestMove;
 
     /**
      * Does a negamax to calculate the score of a board state
      * 
-     * TODO: check if index to vector possition is correct (might be a pain)
-     * 
-     * TODO: check if exact solving has correct logical thinking behind it
-     * 
      * @param depth the depth to search to
+     * @param ply how deep it currently is
      * @param currentBoard the current board
      * @param opponentBoard the opponent board
      * 
      * @return the score it calculated
      */
-    private int negaMax(int depth, long currentBoard, long opponentBoard) {
-        // get  moves of player and opponent
+    private int negaMax(int depth, int ply, long currentBoard, long opponentBoard) {
+        // get  moves of player
         long moves = controller.getMoves(currentBoard, opponentBoard);
         long opponentMoves;
 
@@ -61,15 +59,15 @@ public class ReversiAiStrategy implements MoveSrategy {
             // opponent also has no moves game end
             if (opponentMoves == 0) {
                 // check who wins
-                // Integer.MAX_VALUE if the current player wins
+                // Integer.MAX_VALUE - 1 if the current player wins
                 // 0 if draw
-                // Integer.MIN_VALUE if opponent wins
+                // Integer.MIN_VALUE + 1 if opponent wins
                 // max and min so exact solving is prioriticed
                 return evaluator.evaluateEndState(currentBoard, opponentBoard);
             }
 
         // flip the players for next round to have opponent do a move
-        return -negaMax(depth - 1, opponentBoard, currentBoard);
+        return -negaMax(depth - 1, ply + 1, opponentBoard, currentBoard);
         }
 
         // nega max loop
@@ -79,26 +77,28 @@ public class ReversiAiStrategy implements MoveSrategy {
             long move = moves & -moves;
             moves ^= move;
 
-            // make a move
-            // get move as index starting from end
-            int index = Long.numberOfTrailingZeros(move);
+            // get flipped tiles
+            long flipped = controller.getFlipped(move, currentBoard, opponentBoard);
 
-            // index to seperate x and y
-            int x = index % 8;
-            int y = index / 8;
+            // update ai board
+            long newBoard = currentBoard | flipped | move;
 
-            // place using position vector
-            Vector2 position = new Vector2(x, y);
-            long newBoard = controller.placeTile(position, currentBoard);
-            // TODO: flip
+            // update opponent board
+            long newOpponentBoard = (opponentBoard ^ flipped);
 
             // the negamax thing
             // an opponent move has the inverse score of a player move
             // flip the players for next round to have opponent do a move
-            int score = -negaMax(depth - 1, opponentBoard, newBoard);
+            int score = -negaMax(depth - 1, ply + 1, newOpponentBoard, newBoard);
 
             // get best move
-            max = Math.max(max, score);
+            
+            if (score > max) {
+                max = score;
+                if (ply == 0) {
+                    bestMove = move;
+                }
+            }
         }
         return max;
     }
@@ -116,36 +116,24 @@ public class ReversiAiStrategy implements MoveSrategy {
      */
     public ReversiMove getBestMove (ReversiBoard board, long aiBoard, long opponentBoard) {
 
-        ArrayList<Tile> tiles = board.getValidTilesToPlaceOn(ai);
-
         //TODO: repalace with itterative deepening
-        int[] depths = {0};
+        int[] depths = {5};
 
-        int bestScore = Integer.MIN_VALUE;
         Vector2 bestPositon = null;
 
+        // get the best move
         for (int depth : depths) {
-            for (Tile tile : tiles) {
-                // player does move
-                long newBoard = controller.placeTile(tile.position, aiBoard);
-                //TODO: flip
-
-                // get score from opponent doing move
-                int score = -negaMax(depth, opponentBoard, newBoard);
-
-                // get the best score
-                if (score > bestScore) {
-                    bestScore = score;
-                    bestPositon = tile.getPosition();
-                }
-            }
+            bestMove = 0L;
+            
+            negaMax(depth, 0, aiBoard, opponentBoard);
+            bestPositon = controller.getTilePosition(bestMove);
         }
+
         return new ReversiMove(bestPositon);
     }
 
     @Override
     public Move getMove(Board board, Player player) {
-        ai = player;
         long aiBoard;
         long opponentBoard;
 

@@ -98,9 +98,9 @@ public class ReversiBitboardEvaluator {
         int scoreOpponent = Long.bitCount(currentBoard);
 
         if (scorePlayer > scoreOpponent) {
-            return Integer.MAX_VALUE;
+            return Integer.MAX_VALUE - 1;
         } else if (scoreOpponent > scorePlayer) {
-            return Integer.MIN_VALUE;
+            return Integer.MIN_VALUE + 1;
         } else {
             return 0;
         }

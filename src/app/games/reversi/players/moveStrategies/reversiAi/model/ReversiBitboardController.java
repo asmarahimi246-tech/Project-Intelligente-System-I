@@ -7,15 +7,16 @@ import app.games.framework.game.mathComponents.Vector2;
  * BitboardController
  *
  * Controls bitboards
+ * 
+ * NOTE: it uses MSB first
+ * 
+ * AI usage:
+ * Ai used for generating shifts and masks
+ * 
+ * TODO: optimization explenations and sources
  */
 public class ReversiBitboardController {
     private final Vector2 dimensions = new Vector2(8, 8);
-    private final Vector2[] dirs = {
-        new Vector2(1, 0), new Vector2(-1, 0),
-        new Vector2(0, 1), new Vector2(0, -1),
-        new Vector2(1, 1), new Vector2(1, -1),
-        new Vector2(-1, -1), new Vector2(-1, 1)
-    };
 
     // Edge masks to prevent wrapping between H-file and A-file
     static final long NOT_LEFT_EDGE  = 0x7F7F7F7F7F7F7F7FL; // masks out x = 0
@@ -88,121 +89,97 @@ public class ReversiBitboardController {
     }
 
     /**
-     * Gets all opponent tiles flipped by placing a tile at position
-     *
-     * @param position the move position
-     * @param playerBoard the board of the player
-     * @param opponentBoard the board of the opponent
-     * @return a bitboard of flipped tiles (0L if none)
-     */
-    public long getFLipped(Vector2 position, long playerBoard, long opponentBoard) {
-        long moveTile = placeTile(position, 0L);
-
-        // Cannot flip anything if the square is already occupied
-        if (((playerBoard | opponentBoard) & moveTile) != 0L) {
-            return 0L;
-        }
-
-        long flippedTiles = 0L;
-
-        for (Vector2 dir : dirs) {
-            int delta = dir.y() * dimensions.x() + dir.x();
-            long neighbor = shift(moveTile, delta);
-
-            flippedTiles |= validMovesRaycast(neighbor, delta, playerBoard, opponentBoard, 0L);
-        }
-
-        return flippedTiles;
-    }
-
-    /**
      * Gets valid moves
      *
      * @param playerBoard the board of the player
      * @param opponentBoard the board of the opponent
-     * @return a board with all valid moves for the player set to 1
+     * @return a board with all valid moves for the playerset to 1
      */
     public long getMoves(long playerBoard, long opponentBoard) {
-        long validTiles = 0L;
-        long occupied = playerBoard | opponentBoard;
+        long empty = ~(playerBoard | opponentBoard);
+        long maskL = opponentBoard & NOT_LEFT_EDGE;
+        long maskR = opponentBoard & NOT_RIGHT_EDGE;
 
-        for (int x = 0; x < dimensions.x(); x++) {
-            for (int y = 0; y < dimensions.y(); y++) {
-                long tile = 1L << (y * dimensions.x() + x);
+        long moves = ((rayRight(playerBoard, maskL, 1) >>> 1) & NOT_LEFT_EDGE)
+                   | ((rayLeft(playerBoard, maskR, 1) << 1)  & NOT_RIGHT_EDGE)
+                   | (rayRight(playerBoard, opponentBoard, 8) >>> 8)
+                   | (rayLeft(playerBoard, opponentBoard, 8) << 8)
+                   | ((rayRight(playerBoard, maskL, 9) >>> 9) & NOT_LEFT_EDGE)
+                   | ((rayLeft(playerBoard, maskR, 9) << 9)  & NOT_RIGHT_EDGE)
+                   | ((rayRight(playerBoard, maskR, 7) >>> 7) & NOT_RIGHT_EDGE)
+                   | ((rayLeft(playerBoard, maskL, 7) << 7)  & NOT_LEFT_EDGE);
 
-                // Check if tile is empty
-                if ((occupied & tile) == 0L) {
-                    for (Vector2 dir : dirs) {
-                        int delta = dir.y() * dimensions.x() + dir.x();
-                        long neighbor = shift(tile, delta);
-
-                        // Neighbor must belong to the opponent to start a valid ray
-                        if ((opponentBoard & neighbor) != 0L) {
-                            if (validMovesRaycast(neighbor, delta, playerBoard, opponentBoard, 0L) != 0L) {
-                                validTiles |= tile;
-                                break;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        return validTiles;
+        return moves & empty;
     }
 
     /**
-     * Shifts a bitboard by deltaDir while preventing horizontal wrap-around.
+     * Computes all flipped discs for a move across all 8 directions
      * 
-     * @param board the board to shift
-     * @param deltaDir the direction
-     * 
-     * @return a shifted board
-     */
-    private long shift(long board, int deltaDir) {
-        return switch (deltaDir) {
-            case 1  -> (board >>> 1) & NOT_LEFT_EDGE;  // +x (right)
-            case -1 -> (board << 1)  & NOT_RIGHT_EDGE; // -x (left)
-            case 8  -> (board >>> 8);                  // +y (down)
-            case -8 -> (board << 8);                   // -y (up)
-            case 9  -> (board >>> 9) & NOT_LEFT_EDGE;  // +x, +y (down-right)
-            case -9 -> (board << 9)  & NOT_RIGHT_EDGE; // -x, -y (up-left)
-            case 7  -> (board >>> 7) & NOT_RIGHT_EDGE; // -x, +y (down-left)
-            case -7 -> (board << 7)  & NOT_LEFT_EDGE;  // +x, -y (up-right)
-            default -> 0L;
-        };
-    }
-
-    /**
-     * Does a recursive raycast starting from a specific position until it hits a player or an empty tile.
-     *
-     * @param tile the position to start from
-     * @param deltaDir the direction the raycast travels in as int
      * @param playerBoard the board of the player
      * @param opponentBoard the board of the opponent
-     * @param raycast the accumulated opponent tiles along the ray
-     * @return a bitboard of captured tiles if it hits the player, otherwise 0L
+     * @param move the move as a bit
+     * 
+     * @return a board with all valid moves for the playerset to 1
      */
-    private long validMovesRaycast(long tile, int deltaDir, long playerBoard, long opponentBoard, long raycast) {
-        // border hit
-        if (tile == 0L) {
-            return 0L;
-        }
+    public long getFlipped(long move, long playerBoard, long opponentBoard) {
+        long maskL = opponentBoard & NOT_LEFT_EDGE;
+        long maskR = opponentBoard & NOT_RIGHT_EDGE;
 
-        // player hit
-        if ((tile & playerBoard) != 0L) {
-            return raycast;
-        }
+        long r1 = rayRight(move, maskL, 1);
+        long l1 = rayLeft(move, maskR, 1);
+        long r8 = rayRight(move, opponentBoard, 8);
+        long l8 = rayLeft(move, opponentBoard, 8);
+        long r9 = rayRight(move, maskL, 9);
+        long l9 = rayLeft(move, maskR, 9);
+        long r7 = rayRight(move, maskR, 7);
+        long l7 = rayLeft(move, maskL, 7);
 
-        // empty tile hit
-        if ((tile & opponentBoard) == 0L) {
-            return 0L;
-        }
+        long flips = 0L;
+        if (((r1 >>> 1) & playerBoard) != 0L) flips |= r1;
+        if (((l1 << 1)  & playerBoard) != 0L) flips |= l1;
+        if (((r8 >>> 8) & playerBoard) != 0L) flips |= r8;
+        if (((l8 << 8)  & playerBoard) != 0L) flips |= l8;
+        if (((r9 >>> 9) & playerBoard) != 0L) flips |= r9;
+        if (((l9 << 9)  & playerBoard) != 0L) flips |= l9;
+        if (((r7 >>> 7) & playerBoard) != 0L) flips |= r7;
+        if (((l7 << 7)  & playerBoard) != 0L) flips |= l7;
 
-        // opponent tile
-        raycast |= tile;
-        long nextTile = shift(tile, deltaDir);
+        return flips;
+    }
 
-        return validMovesRaycast(nextTile, deltaDir, playerBoard, opponentBoard, raycast);
+    /**
+     * Right raycast with 3 rays
+     *
+     * @param start start
+     * @param mask mask
+     * @param shift shift
+     * 
+     * @return ray
+     */
+    private long rayRight(long start, long mask, int shift) {
+        long ray = (start >>> shift) & mask;
+        ray |= (ray >>> shift) & mask;
+        long mask2 = mask & (mask >>> shift);
+        ray |= (ray >>> (shift << 1)) & mask2;
+        ray |= (ray >>> (shift << 1)) & mask2;
+        return ray;
+    }
+
+    /**
+     * Left raycast with 3 rays
+     *
+     * @param start start
+     * @param mask mask
+     * @param shift shift
+     * 
+     * @return ray
+     */
+    private long rayLeft(long start, long mask, int shift) {
+        long ray = (start << shift) & mask;
+        ray |= (ray << shift) & mask;
+        long mask2 = mask & (mask << shift);
+        ray |= (ray << (shift << 1)) & mask2;
+        ray |= (ray << (shift << 1)) & mask2;
+        return ray;
     }
 }

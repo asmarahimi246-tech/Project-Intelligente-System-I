@@ -42,8 +42,10 @@ public class ReversiModel {
         int row = position.x();
         int col = position.y();
 
-        if (!isValidMove(row, col)) {
-            throw new InvalidMoveException("invalid move: " + row + "," + col);
+        try {
+            isValidMove(row, col);
+        } catch (InvalidMoveException e) {
+            throw e;
         }
 
         List<int[]> capturedTiles = getCapturedTiles(row, col, currentPlayer);
@@ -72,9 +74,14 @@ public class ReversiModel {
      * @param row row
      * @param col col
      * @return true if the move is valid
+     * @throws InvalidMoveException when the move is invalid
      */
-    public boolean isValidMove(int row, int col) {
-        return isValidMove(row, col, currentPlayer);
+    public boolean isValidMove(int row, int col) throws InvalidMoveException {
+        try {
+            return isValidMove(row, col, currentPlayer);
+        } catch (InvalidMoveException e) {
+            throw e;
+        }
     }
 
     /**
@@ -84,16 +91,21 @@ public class ReversiModel {
      * @param col col
      * @param player player
      * @return true if the move is valid
+     * @throws InvalidMoveException when the move is invalid
      */
-    private boolean isValidMove(int row, int col, Player player) {
+    private boolean isValidMove(int row, int col, Player player) throws InvalidMoveException {
         if (player == null || !isInsideBoard(row, col)) {
-            return false;
+            throw new InvalidMoveException("move outside board:" + row + "," + col);
         }
 
         if (!board.getByPos(new Vector2(row, col)).isEmpty()) {
-            return false;
+            throw new InvalidMoveException("move not on an empty tile:" + row + "," + col);
         }
-        return !getCapturedTiles(row, col, player).isEmpty();
+
+        if (getCapturedTiles(row, col, player).isEmpty()) {
+            throw new InvalidMoveException("move doesnt capture tiles:" + row + "," + col);
+        }
+        return true;
     }
 
     /**
@@ -184,8 +196,12 @@ public class ReversiModel {
     public boolean hasValidMoves(Player player) {
         for (int row = 0; row < 8; row++) {
             for (int col = 0; col < 8; col++) {
-                if (isValidMove(row, col, player)) {
-                    return true;
+                try {
+                    if (isValidMove(row, col, player)) {
+                        return true;
+                    }   
+                } catch (InvalidMoveException ignored) {
+                    //do nothing
                 }
             }
         }

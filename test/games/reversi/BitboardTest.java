@@ -52,6 +52,7 @@ class BitBoardTest {
 
         for (int y = 0; y < 8; y++) {
             for (int x = 0; x < 8; x++) {
+                // MSB
                 int index = 63 - (y * 8 + x);
                 result.append((bits & (1L << index)) != 0 ? '*' : '.');
             }
@@ -181,7 +182,8 @@ class BitBoardTest {
             "........"
         );
 
-        long actual = controller.getFLipped(new Vector2(1, 3), player, opponent);
+        long move = controller.placeTile(new Vector2(1, 3), 0L);
+        long actual = controller.getFlipped(move, player, opponent);
 
         assertEquals(expected, actual, () -> "expected:\n" + boardString(expected) + "actual:\n" + boardString(actual));
     }
@@ -218,7 +220,8 @@ class BitBoardTest {
             "........"
         );
 
-        long actual = controller.getFLipped(new Vector2(2, 2), player, opponent);
+        long move = controller.placeTile(new Vector2(2, 2), 0L);
+        long actual = controller.getFlipped(move, player, opponent);
 
         assertEquals(expected, actual, () -> "expected:\n" + boardString(expected) + "actual:\n" + boardString(actual));
     }
@@ -255,7 +258,8 @@ class BitBoardTest {
             "........"
         );
 
-        long actual = controller.getFLipped(new Vector2(1, 5), player, opponent);
+        long move = controller.placeTile(new Vector2(1, 5), 0L);
+        long actual = controller.getFlipped(move, player, opponent);
 
         assertEquals(expected, actual, () -> "expected:\n" + boardString(expected) + "actual:\n" + boardString(actual));
     }
@@ -281,7 +285,8 @@ class BitBoardTest {
         long player = bitboardFrom("X", position);
         long opponent = bitboardFrom("O", position);
         long expected = 0L;
-        long actual = controller.getFLipped(new Vector2(1, 3), player, opponent);
+        long move = controller.placeTile(new Vector2(1, 3), 0L);
+        long actual = controller.getFlipped(move, player, opponent);
 
         assertEquals(expected, actual, () -> "expected:\n" + boardString(expected) + "actual:\n" + boardString(actual));
     }
@@ -307,7 +312,8 @@ class BitBoardTest {
         long player = bitboardFrom("X", position);
         long opponent = bitboardFrom("O", position);
         long expected = 0L;
-        long actual = controller.getFLipped(new Vector2(1, 3), player, opponent);
+        long move = controller.placeTile(new Vector2(1, 3), 0L);
+        long actual = controller.getFlipped(move, player, opponent);
 
         assertEquals(expected, actual, () -> "expected:\n" + boardString(expected) + "actual:\n" + boardString(actual));
     }
@@ -333,7 +339,8 @@ class BitBoardTest {
         long player = bitboardFrom("X", position);
         long opponent = bitboardFrom("O", position);
         long expected = 0L;
-        long actual = controller.getFLipped(new Vector2(7, 3), player, opponent);
+        long move = controller.placeTile(new Vector2(7, 3), 0L);
+        long actual = controller.getFlipped(move, player, opponent);
 
         assertEquals(expected, actual, () -> "expected:\n" + boardString(expected) + "actual:\n" + boardString(actual));
     }
@@ -359,7 +366,8 @@ class BitBoardTest {
         long player = bitboardFrom("X", position);
         long opponent = bitboardFrom("O", position);
         long expected = 0L;
-        long actual = controller.getFLipped(new Vector2(1, 3), player, opponent);
+        long move = controller.placeTile(new Vector2(1, 3), 0L);
+        long actual = controller.getFlipped(move, player, opponent);
 
         assertEquals(expected, actual, () -> "expected:\n" + boardString(expected) + "actual:\n" + boardString(actual));
     }
