@@ -119,7 +119,7 @@ public class ReversiAiStrategy implements MoveSrategy {
         ArrayList<Tile> tiles = board.getValidTilesToPlaceOn(ai);
 
         //TODO: repalace with itterative deepening
-        int[] depths = {5};
+        int[] depths = {0};
 
         int bestScore = Integer.MIN_VALUE;
         Vector2 bestPositon = null;

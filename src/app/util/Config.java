@@ -17,11 +17,11 @@ public class Config {
     /** Port used by the local server. */
     public static final int LOCALPORT = 7789;
     /** IP address of the online server, or {@code null} if not configured. */
-    public static final String ONLINEIP = "20.61.215.167";
+    public static final String ONLINEIP = "192.168.101.93";
     /** Port used by the online server. */
-    public static final int ONLINEPORT = 8023;
+    public static final int ONLINEPORT = 7789;
     /** Whether debug mode is enabled. */
-    public static final boolean DEBUG = true;
+    public static final boolean DEBUG = false;
 
     // swing
     /** Whether the Swing user interface is supported. */
