@@ -145,6 +145,7 @@ public class ReversiBitboardController {
         return flips;
     }
 
+
     /**
      * Right raycast with 3 rays
      *

@@ -84,7 +84,7 @@ public class ReversiAiStrategy implements MoveSrategy {
             long newBoard = currentBoard | flipped | move;
 
             // update opponent board
-            long newOpponentBoard = (opponentBoard ^ flipped);
+            long newOpponentBoard = (opponentBoard &~ flipped);
 
             // the negamax thing
             // an opponent move has the inverse score of a player move
@@ -124,7 +124,7 @@ public class ReversiAiStrategy implements MoveSrategy {
         // get the best move
         for (int depth : depths) {
             bestMove = 0L;
-            
+
             negaMax(depth, 0, aiBoard, opponentBoard);
             bestPositon = controller.getTilePosition(bestMove);
         }
