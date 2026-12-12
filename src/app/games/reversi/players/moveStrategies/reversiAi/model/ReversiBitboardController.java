@@ -12,8 +12,6 @@ import app.games.framework.game.mathComponents.Vector2;
  * 
  * AI usage:
  * Ai used for generating shifts and masks
- * 
- * TODO: optimization explenations and sources
  */
 public class ReversiBitboardController {
     private final Vector2 dimensions = new Vector2(8, 8);

@@ -11,16 +11,7 @@ package app.games.reversi.players.moveStrategies.reversiAi.model;
  *              Usage: for calculating the heuristics
  */
 public class ReversiBitboardEvaluator {
-    private static final int[][] STATIC_WEIGHTS = {
-        {1,0,0,0,0,0,0,1},
-        {0,0,0,0,0,0,0,0},
-        {0,0,0,0,0,0,0,0},
-        {0,0,0,0,0,0,0,0},
-        {0,0,0,0,0,0,0,0},
-        {0,0,0,0,0,0,0,0},
-        {0,0,0,0,0,0,0,0},
-        {1,0,0,0,0,0,0,1}
-    };
+    private static final long CORNERS_MASK = 0x8100000000000081L;
 
     /**
      * Makes an evaluator
@@ -42,11 +33,17 @@ public class ReversiBitboardEvaluator {
      */
     public int evaluate(long currentBoard, long opponentBoard, long precalculatedMoves, long precalculatedOpponentMoves) {
         // mobility
-        int mobility = Long.bitCount(precalculatedMoves)/(1 + Long.bitCount(precalculatedOpponentMoves));
+        int myMoves = Long.bitCount(precalculatedMoves);
+        int oppMoves = Long.bitCount(precalculatedOpponentMoves);
+        int totalMoves = myMoves + oppMoves;
+        int mobility = (totalMoves != 0) ? (100 * (myMoves - oppMoves)) / totalMoves : 0;
         int mobilityWeight = 5;
 
         // corner
-        int corner = getCornerScore(currentBoard) + getCornerScore(precalculatedMoves) - getCornerScore(precalculatedOpponentMoves);
+        int myCorners = Long.bitCount((currentBoard | precalculatedMoves) & CORNERS_MASK);
+        int oppCorners = Long.bitCount((opponentBoard | precalculatedOpponentMoves) & CORNERS_MASK);
+        int totalCorners = myCorners + oppCorners;
+        int corner = (totalCorners != 0) ? (100 * (myCorners - oppCorners)) / totalCorners : 0;
         int cornerWeight = 30;
 
         // TODO: other scores
@@ -64,28 +61,6 @@ public class ReversiBitboardEvaluator {
     }
 
     /**
-     * Gets a score using static weights
-     * 
-     * @param board the board to check
-     * 
-     * @return the ampunt of corners
-     */
-    private int getCornerScore(long board) {
-    int score = 0;
-
-    while (board != 0) {
-        int index = Long.numberOfTrailingZeros(board);
-        board &= board - 1; // clear lowest set bit
-
-        int x = index % 8;
-        int y = index / 8;
-        score += STATIC_WEIGHTS[y][x];
-    }
-
-    return score;
-    }
-
-    /**
      * Evaluates the board in reference to the current player
      * 
      * @param currentBoard the board of the current player
@@ -95,7 +70,7 @@ public class ReversiBitboardEvaluator {
      */
     public int evaluateEndState(long currentBoard, long opponentBoard) {
         int scorePlayer = Long.bitCount(currentBoard);
-        int scoreOpponent = Long.bitCount(currentBoard);
+        int scoreOpponent = Long.bitCount(opponentBoard);
 
         if (scorePlayer > scoreOpponent) {
             return Integer.MAX_VALUE - 1;
