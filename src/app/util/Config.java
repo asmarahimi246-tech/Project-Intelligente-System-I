@@ -15,11 +15,11 @@ public class Config {
     /** Path to the server JAR file. */
     public static final Path SERVERJAR = Paths.get("server.jar");
     /** Port used by the local server. */
-    public static final int LOCALPORT = 7789;
+    public static final int LOCALPORT = 2323;
     /** IP address of the online server, or {@code null} if not configured. */
-    public static final String ONLINEIP = "20.61.215.167";
+    public static final String ONLINEIP = "localhost";
     /** Port used by the online server. */
-    public static final int ONLINEPORT = 8023;
+    public static final int ONLINEPORT = 2323;
     /** Whether debug mode is enabled. */
     public static final boolean DEBUG = false;
 
@@ -66,11 +66,11 @@ public class Config {
     /** The team name */
     public static final String TEAM_NAME = "Groep2";
     /** The default timout in miliseconds */
-    public static final long DEFAULT_TIMEOUT = Integer.MAX_VALUE;
+    public static final long DEFAULT_TIMEOUT = 30000;
     /** The turnlimit in miliseconds */
-    public static final long ONLINE_TURNLIMIT = Integer.MAX_VALUE;
+    public static final long ONLINE_TURNLIMIT = 1000000;
     /** The turnlimit in miliseconds */
-    public static final long TOURNAMENT_TURNLIMIT = Integer.MAX_VALUE;
+    public static final long TOURNAMENT_TURNLIMIT = 15000;
     /** How long to wait for a match in miliseconds */
     public static final long MATCH_TIMEOUT = Integer.MAX_VALUE;
 }
