@@ -205,7 +205,7 @@ public class App {
         if (applicationFrame == null) {
             applicationFrame = new JFrame("applicationFrame");
             applicationFrame.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
-            applicationFrame.setResizable(false);
+            applicationFrame.setResizable(true);
             applicationFrame.setSize(1000, 1000);
             applicationFrame.setLocationRelativeTo(null);
 
