@@ -16,8 +16,10 @@ pom.xml
 
 # Other
 .out/
+.out
 out/
 out
+
 
 # Logs
 *.log
