@@ -1,5 +1,8 @@
 package app.ui.commands;
 
+/**
+ * All the possible menu options
+ */
 public enum MenuOption {
     EXIT,
     PLAY,

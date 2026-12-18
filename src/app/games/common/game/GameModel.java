@@ -60,13 +60,18 @@ public abstract class GameModel {
     }
 
     /**
-     * Cheks if the game is over
+     * Checks if the game is over
      * 
      * @return true if the game is over
      */
     protected abstract boolean isGameOver();
 
 
+    /**
+     * Checks if the board is full
+     * 
+     * @return true if its full
+     */
     public boolean isBoardFull() {
 
         for (char c : board) {

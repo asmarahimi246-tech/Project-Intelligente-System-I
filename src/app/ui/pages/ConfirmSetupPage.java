@@ -8,14 +8,26 @@ import app.ui.commands.ConfirmCmd;
 import app.ui.commands.MenuOption;
 import app.ui.commands.ResetCmd;
 
-import javax.swing.*;
+import javax.swing.JPanel;
+
 import java.util.function.Consumer;
 
+/**
+ * A page to confirm the game setup
+ */
 public class ConfirmSetupPage extends Page{
     private final GameConfig config;
     private final GameSetup setup;
     private final DisplayManager display;
 
+    /**
+     * Makes a page to confirm the game setup
+     * 
+     * @param ui the ui type
+     * @param config the config of the game
+     * @param setup the setup of the game
+     * @param display the display manager
+     */
     public ConfirmSetupPage(UI ui,
                             GameConfig config,
                             GameSetup setup,
@@ -56,6 +68,9 @@ return null;
         return null;
     }
 
+    /**
+     * Registers extra commands
+     */
     private void registerCommands() {
         addCommand(MenuOption.CONFIRM,
                 new ConfirmCmd(config, display));

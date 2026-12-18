@@ -8,11 +8,14 @@ import app.ui.DisplayManager;
 import app.ui.UI;
 import app.ui.commands.MenuOption;
 import app.ui.commands.SetMoveCmd;
-import app.ui.commands.setPlayerNameCmd;
+import app.ui.commands.SetPlayerNameCmd;
 
-import javax.swing.*;
+import javax.swing.JPanel;
 import java.util.function.Consumer;
 
+/**
+ * A page to play the game on
+ */
 public class GamePage extends Page {
     private final DisplayManager display;
     private Game game;
@@ -22,6 +25,14 @@ public class GamePage extends Page {
     private PlayerInput playerInput;
     private GameView view;
 
+    /**
+     * Makes a page to play the game on
+     * 
+     * @param ui the ui type
+     * @param game the game
+     * @param display the display manager
+     * @param playerInput the player input
+     */
     public GamePage(UI ui,
                     Game game,
                     DisplayManager display,
@@ -35,6 +46,9 @@ public class GamePage extends Page {
         registerCommands();
     }
 
+    /**
+     * Starts the game
+     */
     private void startGame() {
         if(!gameStarted) {
             gameThread = new Thread(game);
@@ -116,6 +130,11 @@ public class GamePage extends Page {
         }
     }
 
+    /**
+     * Submits a move
+     * 
+     * @param tile the tile of the move to submit
+     */
     private void submitMove(int tile) {
         Move move = new Move(tile);
 
@@ -124,12 +143,20 @@ public class GamePage extends Page {
         command.execute(move);
     }
 
+    /**
+     * Submits a name
+     * 
+     * @param name the name to set the player to
+     */
     private void submitName(String name) {
-        setPlayerNameCmd command = new setPlayerNameCmd(playerInput);
+        SetPlayerNameCmd command = new SetPlayerNameCmd(playerInput);
 
         command.execute(name);
     }
 
+    /** 
+     * Registers extra commands
+     */
     private void registerCommands() {
 
 //        addCommand(MenuOption.FORFEIT,

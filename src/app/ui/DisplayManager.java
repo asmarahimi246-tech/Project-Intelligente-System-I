@@ -1,17 +1,28 @@
 package app.ui;
 
 import app.GlobalMenu;
-import app.ui.commands.*;
+import app.ui.commands.BackCmd;
+import app.ui.commands.Command;
+import app.ui.commands.ExitCmd;
+import app.ui.commands.InvalidOptionCmd;
+import app.ui.commands.MenuOption;
+import app.ui.commands.StartCmd;
+import app.ui.commands.ToMainMenuCmd;
 import app.ui.pages.MainFrame;
 import app.ui.pages.MainPage;
 import app.ui.pages.Page;
 
-import javax.swing.*;
-import java.awt.*;
+import java.awt.BorderLayout;
 import java.util.EnumMap;
 import java.util.LinkedList;
 import java.util.Map;
 
+import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
+
+/**
+ * A displayManager
+ */
 public class DisplayManager {
     private final Map<MenuOption, Command> globalCommands =
             new EnumMap<>(MenuOption.class);
@@ -27,6 +38,11 @@ public class DisplayManager {
 
     private boolean running = true;
 
+    /**
+     * Makes a displayManager for a specific UI type
+     * 
+     * @param uiType the UI type
+     */
     public DisplayManager(UiOption uiType) {
         this.uiType = uiType;
 
@@ -53,6 +69,9 @@ public class DisplayManager {
         }
     }
 
+    /**
+     * Registets global commands
+     */
     private void registerGlobalCmds() {
 
         globalCommands.put(
@@ -60,10 +79,10 @@ public class DisplayManager {
                 new BackCmd(this)
         );
 
-    globalCommands.put(
+        globalCommands.put(
             MenuOption.MAIN,
             new ToMainMenuCmd(this)
-    );
+        );
 
         globalCommands.put(
                 MenuOption.EXIT,
@@ -81,7 +100,9 @@ public class DisplayManager {
     );
     }
 
-    // Application entry point
+    /**
+     * The entry point of the application
+     */
     public void run() {
 
         if (uiType == UiOption.CLI) {
@@ -91,6 +112,9 @@ public class DisplayManager {
         }
     }
 
+    /**
+     * Runs the application with CLI
+     */
     private void runCLI() {
 
         while (running) {
@@ -106,6 +130,9 @@ public class DisplayManager {
         }
     }
 
+    /**
+     * Renders the current page
+     */
     private void renderCurrentPage() {
 
         if (!running) {
@@ -134,7 +161,11 @@ public class DisplayManager {
         }
     }
 
-    // Execute a selected menu option
+    /**
+     * Executes a selected menu option
+     *
+     * @param option the selected option
+     */
     public void dispatch(MenuOption option) {
 
         if (uiType == UiOption.GUI &&
@@ -157,6 +188,11 @@ public class DisplayManager {
         }
     }
 
+    /**
+     * Sets the current page
+     * 
+     * @param page the page to set
+     */
     public void setCurrentPage(Page page) {
 
         pageHistory.addLast(page);
@@ -165,6 +201,9 @@ public class DisplayManager {
         renderCurrentPage();
     }
 
+    /**
+     * Goes back a page
+     */
     public void goBack() {
 
         if (pageHistory.size() <= 1) {
@@ -177,6 +216,9 @@ public class DisplayManager {
         renderCurrentPage();
     }
 
+    /**
+     * Refreshes the page
+     */
     public void refresh() {
 
         if (!pageHistory.isEmpty()) {
@@ -185,6 +227,9 @@ public class DisplayManager {
         }
     }
 
+    /**
+     * Returns to the main page
+     */
     public void returnToMainMenu() {
 
         Page mainPage = new MainPage(ui);
@@ -197,6 +242,9 @@ public class DisplayManager {
         renderCurrentPage();
     }
 
+    /**
+     * Stops the display manager
+     */
     public void stop() {
 
         running = false;
@@ -207,10 +255,20 @@ public class DisplayManager {
         }
     }
 
+    /**
+     * Checks if the display manager is running
+     * 
+     * @return true if its running
+     */
     public boolean isRunning() {
         return running;
     }
 
+    /**
+     * Gets the ui type
+     * 
+     * @return the ui type
+     */
     public UI getUI() {
         return ui;
     }

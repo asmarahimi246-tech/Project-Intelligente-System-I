@@ -5,17 +5,31 @@ import app.config.options.PlayerType;
 import app.ui.DisplayManager;
 import app.ui.OptionMenu;
 import app.ui.UI;
-import app.ui.commands.*;
+import app.ui.commands.MenuOption;
+import app.ui.commands.SetPlayer1Cmd;
+import app.ui.commands.SetPlayer2Cmd;
 
-import javax.swing.*;
-import java.util.ArrayList;
 import java.util.function.Consumer;
 
+import javax.swing.JButton;
+import javax.swing.JPanel;
+
+/**
+ * A page to set the plahers for the game
+ */
 public class PlayerPage extends Page {
     private final int playerNumber;
     private final GameSetup setup;
     private final DisplayManager display;
 
+    /**
+     * Makes a page to set the plahers for the game
+     * 
+     * @param ui the ui the page uses
+     * @param playerNumber the number of the player to add
+     * @param setup the setup of the game
+     * @param display the display manager
+     */
     public PlayerPage(
             UI ui,
             int playerNumber,
@@ -73,6 +87,9 @@ public class PlayerPage extends Page {
         };
     }
 
+    /**
+     * Registers extra commands for setting the players
+     */
     private void registerCommands() {
 
         if (playerNumber == 1) {

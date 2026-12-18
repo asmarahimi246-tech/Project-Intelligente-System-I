@@ -37,7 +37,7 @@ public class GameSetup {
     /**
      * Sets the first player
      * 
-     * @param playerType the player type
+     * @param p1 the player type
      */
     public void setP1Type(PlayerType p1) {
         this.p1Type = p1;
@@ -47,7 +47,7 @@ public class GameSetup {
     /**
      * Sets the second player
      * 
-     * @param playerType the player type
+     * @param p2 the player type
      */
     public void setP2Type(PlayerType p2) {
         this.p2Type = p2;

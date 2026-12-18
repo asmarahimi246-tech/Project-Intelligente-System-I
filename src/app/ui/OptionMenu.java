@@ -2,9 +2,12 @@ package app.ui;
 
 import app.Config;
 
-import javax.swing.*;
-import java.awt.*;
 import java.util.ArrayList;
+
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import java.awt.GridLayout;
 
 /**
  * OptionMenu
@@ -29,6 +32,9 @@ public class OptionMenu  {
         initialize();
     }
 
+    /**
+     * Initializes the options
+     */
     private void initialize() {
 
         int rows = options.length + 1;
@@ -44,6 +50,9 @@ public class OptionMenu  {
         addOptions();
     }
 
+    /**
+     * Adds options to the menu
+     */
     private void addOptions() {
         // add buttons
         for (JButton option : options) {
@@ -51,6 +60,11 @@ public class OptionMenu  {
         }
     }
 
+    /**
+     * Gets the panel of the menu
+     * 
+     * @return the panel
+     */
     public JPanel getPanel() {
         return panel;
     }

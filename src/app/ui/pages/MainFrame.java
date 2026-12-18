@@ -5,26 +5,52 @@ import com.formdev.flatlaf.FlatLightLaf;
 import com.formdev.flatlaf.intellijthemes.FlatCarbonIJTheme;
 import com.formdev.flatlaf.intellijthemes.FlatCobalt2IJTheme;
 
-import javax.swing.*;
-import java.awt.*;
+import app.util.ResourceLoader;
 
+import java.awt.Dimension;
+
+import javax.swing.ImageIcon;
+import javax.swing.JFrame;
+import javax.swing.JMenu;
+import javax.swing.JMenuBar;
+import javax.swing.JMenuItem;
+import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
+import javax.swing.UnsupportedLookAndFeelException;
+
+/**
+ * The main frame of the application
+ */
 public class MainFrame {
     private JFrame frame;
     private JPanel mainPanel = new JPanel();
     private JPanel contentPanel;
 
+    /**
+     * Initializes the frame
+     */
     public MainFrame() {
         initialize();
     }
 
+    /**
+     * Shows the frame
+     */
     public void show() {
         frame.setVisible(true);
     }
 
+    /**
+     * Disposes the frame
+     */
     public void dispose() {
         frame.dispose();
     }
 
+    /**
+     * Initializes the frame
+     */
     private void initialize() {
         frame = new JFrame("Game App");
 
@@ -39,12 +65,12 @@ public class MainFrame {
 
         JMenuBar menuBar = new JMenuBar();
 
-        JMenuItem settingsIcon = new JMenuItem(new ImageIcon("src/main/resources/icons/settings.png"));
+        JMenuItem settingsIcon = new JMenuItem(new ImageIcon(ResourceLoader.loadResource("icons/settings.png")));
         settingsIcon.setMaximumSize(new Dimension(32,32));
         settingsIcon.setIconTextGap(0);
 
         JMenu themeMenu = new JMenu("Themes");
-        themeMenu.setIcon(new ImageIcon("src/main/resources/icons/color.png"));
+        themeMenu.setIcon(new ImageIcon(ResourceLoader.loadResource("icons/color.png")));
         JMenuItem flLight = new JMenuItem("FlatLaf Light");
         JMenuItem flDark = new JMenuItem("FlatLaf Dark");
         JMenuItem carbon = new JMenuItem("Carbon");
@@ -112,6 +138,11 @@ public class MainFrame {
         });
     }
 
+    /**
+     * Sets the content pane of a the frame
+     * 
+     * @param newPanel
+     */
     public void setContentPanel(JPanel newPanel) {
         mainPanel = newPanel;
 

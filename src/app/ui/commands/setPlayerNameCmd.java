@@ -2,10 +2,18 @@ package app.ui.commands;
 
 import app.games.common.move.PlayerInput;
 
-public class setPlayerNameCmd implements ParamCommand<String> {
+/**
+ * A command to set the name of a player
+ */
+public class SetPlayerNameCmd implements ParamCommand<String> {
     private final PlayerInput playerInput;
 
-    public setPlayerNameCmd(PlayerInput playerInput) {
+    /**
+     * Makes a command to set the name of a player
+     * 
+     * @param playerInput the player input
+     */
+    public SetPlayerNameCmd(PlayerInput playerInput) {
         this.playerInput = playerInput;
     }
 

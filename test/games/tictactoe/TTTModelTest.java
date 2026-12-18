@@ -7,6 +7,9 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * TTTModelTest
+ */
 public class TTTModelTest {
 //    '1', '2', '3',
 //    '4', '5', '6',

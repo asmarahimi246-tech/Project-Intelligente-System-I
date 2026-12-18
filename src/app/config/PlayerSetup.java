@@ -56,6 +56,9 @@ public class PlayerSetup {
      * TODO: something else for long switch statement
      * Sets the local players based on the game mode
      * 
+     * @param p1Type the type of player 1
+     * @param p2Type the type of player 2
+     * 
      * @return a list of players
      */
     private List<Player> setLocalPlayers(PlayerType p1Type, PlayerType p2Type) {
@@ -87,6 +90,9 @@ public class PlayerSetup {
     /**
      * TODO: something else for long switch statement
      * Sets the online players based on the game mode
+     * 
+     * @param p1Type the type of player 1
+     * @param p2Type the type of player 2
      * 
      * @return a list of players
      */

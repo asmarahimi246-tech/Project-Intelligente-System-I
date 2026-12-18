@@ -7,25 +7,25 @@ import app.games.common.move.Move;
  */
 public interface Player {
 
-    String playerName = null;
+    public String PLAYER_NAME = null;
 
     /**
      * Gets the name of a player
      * 
      * @return the name
      */
-    String getName();
+    public String getName();
 
     /**
      * Gets the move
      * 
      * @return the move
      */
-    Move getMove();
+    public Move getMove();
 
     /**
      * Sets the name of a player
      */
-    void setName();
+    public void setName();
 
 }

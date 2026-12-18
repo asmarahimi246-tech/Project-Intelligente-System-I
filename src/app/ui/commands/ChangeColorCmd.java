@@ -5,6 +5,8 @@ import java.awt.Component;
 
 /**
  * A command to go change the color
+ * 
+ * TODO:
  */
 public class ChangeColorCmd implements Command {
     private final Color color;

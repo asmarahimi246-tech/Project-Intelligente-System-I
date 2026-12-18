@@ -8,14 +8,24 @@ import app.ui.UI;
 import app.ui.commands.MenuOption;
 import app.ui.commands.SetGameCmd;
 
-import javax.swing.*;
-import java.util.ArrayList;
+import javax.swing.JButton;
+import javax.swing.JPanel;
 import java.util.function.Consumer;
 
+/**
+ * A page used to select a game
+ */
 public class GameSelectPage extends Page {
     private final GameSetup setup;
     private final DisplayManager display;
 
+    /**
+     * Makes a page used to select a game
+     * 
+     * @param ui the ui type
+     * @param setup the game setup
+     * @param display the display manager
+     */
     public GameSelectPage(UI ui,
                           GameSetup setup,
                           DisplayManager display) {
@@ -67,6 +77,9 @@ public class GameSelectPage extends Page {
         };
     }
 
+    /**
+     * Registers extra commands
+     */
     private void registerCommands() {
 
         addCommand(MenuOption.TIC_TAC_TOE,

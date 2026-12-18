@@ -2,11 +2,22 @@ package app;
 
 import app.ui.commands.MenuOption;
 
-import javax.swing.*;
 import java.util.function.Consumer;
 
+import javax.swing.JButton;
+import javax.swing.JPanel;
+
+/**
+ * GlobalMenu
+ */
 public class GlobalMenu {
 
+    /**
+     * Creates a GUI
+     * 
+     * @param dispatch a way to dispatch actions
+     * @return the Jpannel
+     */
     public static JPanel createGUI(Consumer<MenuOption> dispatch) {
 
         JButton backBtn = new JButton("Back");
@@ -28,6 +39,9 @@ public class GlobalMenu {
         return panel;
     }
 
+    /**
+     * Creates a CLI
+     */
     public static void createCLI() {
         System.out.println("[b] Back");
         System.out.println("[m] Return to Main Menu");

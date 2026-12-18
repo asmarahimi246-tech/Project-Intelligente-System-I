@@ -5,11 +5,14 @@ import app.ui.OptionMenu;
 import app.ui.UI;
 import app.ui.commands.MenuOption;
 
-import javax.swing.*;
-import java.awt.*;
-import java.util.ArrayList;
 import java.util.function.Consumer;
 
+import javax.swing.JButton;
+import javax.swing.JPanel;
+
+/**
+ * The mainPage
+ */
 public class MainPage extends Page {
     public MainPage(UI ui) {
         super(ui);

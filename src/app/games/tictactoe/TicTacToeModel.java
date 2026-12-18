@@ -20,7 +20,7 @@ public class TicTacToeModel extends GameModel {
     private final char[] board;
     private GameResult result; // win/loss/draw
     private boolean gameOver = false;
-    private final char[][] WINNING_LINES = {
+    private static final char[][] WINNING_LINES = {
             {'1', '2', '3'}, // horizontal
             {'4', '5', '6'},
             {'7', '8', '9'},

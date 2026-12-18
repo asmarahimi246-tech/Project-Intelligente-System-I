@@ -1,5 +1,8 @@
 package app.ui;
 
+/**
+ * GUI
+ */
 public class GUI implements UI {
 
     @Override

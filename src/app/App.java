@@ -1,15 +1,20 @@
 package app;
 
+import javax.swing.SwingUtilities;
+
 import app.ui.DisplayManager;
 import app.ui.UiOption;
 
-import javax.swing.*;
-
-
+/**
+ * The application
+ */
 public class App {
     private UiOption uiType = Config.UI_TYPE;
     private DisplayManager display;
 
+    /**
+     * Runs the app
+     */
     public void run() {
         switch (uiType) {
             case CLI -> {
