@@ -62,6 +62,7 @@ public class PlayerSetup {
      * @return a list of players
      */
     private List<Player> setLocalPlayers(PlayerType p1Type, PlayerType p2Type) {
+
         switch (p1Type) {
             case HUMAN -> {
                 LocalPlayer p1 = new LocalPlayer(playerInput);
