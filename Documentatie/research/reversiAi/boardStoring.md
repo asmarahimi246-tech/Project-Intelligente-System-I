@@ -1,7 +1,7 @@
 its best to store the board as a bitboard with 64 bit because it is faster than an object  
 this is very difficult and might take some time
 
-GUIexample in java:
+test in java:
 
 ```java
 /**

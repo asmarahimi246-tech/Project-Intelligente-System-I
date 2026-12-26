@@ -1,6 +1,5 @@
 package app.ui;
 
-import app.GlobalMenu;
 import app.ui.commands.BackCmd;
 import app.ui.commands.Command;
 import app.ui.commands.ExitCmd;
@@ -8,11 +7,9 @@ import app.ui.commands.InvalidOptionCmd;
 import app.ui.commands.MenuOption;
 import app.ui.commands.StartCmd;
 import app.ui.commands.ToMainMenuCmd;
-import app.ui.pages.MainFrame;
 import app.ui.pages.MainPage;
 import app.ui.pages.Page;
 
-import java.awt.BorderLayout;
 import java.util.EnumMap;
 import java.util.LinkedList;
 import java.util.Map;
@@ -30,7 +27,8 @@ public class DisplayManager {
     private final UI ui;
     private final UiOption uiType;
 
-    private JPanel panel;
+    private JPanel mainPanel;
+    private JPanel navPanel;
     private MainFrame mainFrame;
 
     private Page currentPage;
@@ -61,7 +59,7 @@ public class DisplayManager {
 
         if (uiType == UiOption.GUI) {
             mainFrame = new MainFrame();
-            panel = mainFrame.getMainPanel();
+            mainPanel = mainFrame.getMainPanel();
 
             renderCurrentPage();
 
@@ -146,18 +144,15 @@ public class DisplayManager {
                 return;
             }
 
-            panel = currentPage.createGUI(this::dispatch);
-            JPanel mainPanel = new JPanel(new BorderLayout());
+            mainPanel = currentPage.createGUI(this::dispatch);
+
+            navPanel = null;
 
             if (!currentPage.getClass().equals(MainPage.class)) {
-
-                JPanel globalMenu = GlobalMenu.createGUI(this::dispatch);
-                mainPanel.add(globalMenu, BorderLayout.NORTH);
-
+                navPanel = GlobalMenu.createGUI(this::dispatch);
             }
 
-            mainPanel.add(panel, BorderLayout.CENTER);
-            mainFrame.setContentPanel(mainPanel);
+            mainFrame.setContentPanel(mainPanel, navPanel);
         }
     }
 

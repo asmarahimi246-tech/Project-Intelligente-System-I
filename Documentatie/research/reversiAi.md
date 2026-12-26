@@ -59,7 +59,7 @@ The board has the following strategie important tiles:
 | 7 | C | X |  |  |  |  | X | C |
 | 8 | D | C | A | B | B | A | C | D |
 
-In this list are strategic GUIexample for each group of tiles (with + being possitive for the player and - negative):
+In this list are strategic test for each group of tiles (with + being possitive for the player and - negative):
 
 *   \+ D are corner tiles wich are usefull for locking pieces in
 *   \+ A tiles can help with getting D tiles
