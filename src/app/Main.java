@@ -3,6 +3,8 @@ package app;
 import app.uiPages.MainPage;
 import app.uiPages.context.Page;
 import app.uiPages.context.PageManager;
+import app.uiPages.LoginPage;
+import app.util.Config;
 
 import java.io.IOException;
 
@@ -24,7 +26,12 @@ public class Main {
     public static void main(String[] args) throws IOException {
         // set a start page
         PageManager manager = PageManager.getInstance();
-        Page page = new MainPage();
+        Page page;
+        if (Config.SWING_SUPPORTED) {
+            page = new LoginPage();
+        } else {
+            page = new MainPage();
+        }
         manager.setCurrentPage(page);
 
         // make an app and run it

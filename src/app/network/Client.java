@@ -83,8 +83,11 @@ public class Client {
      * 
      * @return true if succesfull
      */
-    public boolean sendCommand(String command) {
+    public synchronized boolean sendCommand(String command) {
         Logger.logDebug("sending " + command);
+        if (!connected()) {
+            return false;
+        }
         writer.println(command);
         return isOk();
     }
@@ -94,24 +97,17 @@ public class Client {
      * 
      * @return true if its ok
      */
-    public boolean isOk(){
-        // wait for ok
-        // by checking queue
-        boolean ok = false;
+    public boolean isOk() {
         try {
-            if (listener.isError()) {
-                System.err.println("Error received from server");
-                throw new InterruptedException();
-            }
-            if (listener.okQueue.poll(Config.DEFAULT_TIMEOUT, TimeUnit.MILLISECONDS) != null) {
-                ok = true;
+            ServerMessage reply = listener.okQueue.poll(6, TimeUnit.SECONDS);
+            if (reply != null) {
+                return reply.getType() == MessageType.OK;
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            return ok;
         }
-
-        return ok;
+        close();
+        return false;
     }
 
     /**
@@ -135,9 +131,9 @@ public class Client {
             }
             
             synchronized (messageMonitor) {
-                while (!closing.get()) {
+                while (connected()) {
                     if (System.currentTimeMillis() >= deadline) {
-                        throw new TimeLimitExceededException(subtype.name() + addon.name() + " was not found within the specified time");
+                        throw new TimeLimitExceededException(subtype.name() + " " + addon + " was not found within the specified time");
                     }
 
                     for (ServerMessage message : listener.svrQueue) {
@@ -155,7 +151,9 @@ public class Client {
                     Long remaining = deadline - System.currentTimeMillis();
 
                     // wait for the listener to receive a message
-                    messageMonitor.wait(remaining);
+                    if (remaining > 0) {
+                        messageMonitor.wait(remaining);
+                    }
                 }
             }
         } catch (InterruptedException e) {
@@ -173,7 +171,9 @@ public class Client {
     public void close() {
         try {
             // this should also automaticly closes the listener
-            closing.set(true);
+            if (closing.getAndSet(true)) {
+                return;
+            }
 
             // skiping the wait we dont care about an OK when closing
             writer.println("bye");
@@ -218,10 +218,62 @@ public class Client {
      * @return true if succesfull
      */
     public boolean login() {
-        Logger.logDebug("login client");
-        sendCommand("login " + name);
-        Logger.logDebug("login succes");
-        return true;
+        Logger.logDebug("Logging in as " + name);
+        return sendCommand("login " + name);
+    }
+
+    /**
+     *
+     *
+     * @return
+     */
+    public boolean connected() {
+        return !closing.get() && !listener.isError();
+    }
+
+    public boolean challenge(String player, String game) {
+        return sendCommand("challenge " + player + " " + game);
+    }
+
+    public boolean acceptChallenge(String challengeNumber) {
+        return sendCommand("challenge accept " + challengeNumber);
+    }
+
+    public ArrayList<String> getOnlinePlayers()
+            throws TimeLimitExceededException {
+
+        if (!sendCommand("get playerlist")) {
+            throw new IllegalStateException("Could not retrieve player list");
+        }
+
+        ServerMessage message = getSvrMessageBySubTypeAndOptionalAddon(MessageSubtype.PLAYERLIST, null, 5000);
+        if (message == null) {
+            throw new IllegalStateException(
+                    "Connection lost"
+            );
+        }
+
+        ArrayList<String> players = new ArrayList<>(
+                message.getListDetails()
+        );
+
+        players.removeIf(player -> player.isBlank() || player.equalsIgnoreCase(name));
+        return players;
+    }
+
+    public boolean hasMatch() {
+        return listener.svrQueue.stream().anyMatch(message -> message.getAddon() == MessageAddon.MATCH);
+    }
+
+    public ServerMessage pollInvitation() {
+        for (ServerMessage message : listener.svrQueue) {
+            if (message.getAddon() == MessageAddon.CHALLENGE || message.getAddon() == MessageAddon.CANCELLED) {
+                if (listener.svrQueue.remove(message)) {
+                    return message;
+                }
+            }
+        }
+        return null;
     }
 
     /**

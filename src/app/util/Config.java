@@ -17,7 +17,7 @@ public class Config {
     /** Port used by the local server. */
     public static final int LOCALPORT = 7789;
     /** IP address of the online server, or {@code null} if not configured. */
-    public static final String ONLINEIP = null;
+    public static final String ONLINEIP = "127.0.0.1";
     /** Port used by the online server. */
     public static final int ONLINEPORT = 7789;
     /** Whether debug mode is enabled. */

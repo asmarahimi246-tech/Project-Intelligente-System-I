@@ -12,6 +12,7 @@ import app.uiPages.gameBuilder.GameSelectionPage;
 import app.util.Config;
 import app.util.ScannerSingleton;
 import app.util.cliInputFields.CLIIntegerField;
+import app.network.Session;
 
 /**
  * MainPage
@@ -27,26 +28,42 @@ public class MainPage extends Page {
 
     @Override
     public void createSwingUi() {
-        // backgound
         setBackground(Config.BACKGROUND_COLOR);
-
-        // make buttons
         ArrayList<Button> options = new ArrayList<Button>();
-
-        // manager
         PageManager manager = PageManager.getInstance();
 
-        // game builder button
-        Page gameBuilder = new BasePage(new GameSelectionPage());
-        Button gameBuilderButton = new Button(event -> {manager.setCurrentPage(gameBuilder);}, "Game Selection");
+        // Game selection
+        Button gameBuilderButton = new Button(event -> {
+            Page gameBuilder = new BasePage(new GameSelectionPage());
+
+            manager.setCurrentPage(gameBuilder);
+        }, "Game Selection");
+
         options.add(gameBuilderButton);
 
-        // exit button
-        Button exitButton = new Button(event -> {App.close();}, "Exit");
+        // Return to login page
+        // Logout
+        Button logoutButton = new Button(event -> {
+            Session.logout();
+            manager.setCurrentPage(new LoginPage());
+        }, "Logout");
+        options.add(logoutButton);
+
+        // Exit application
+        Button exitButton = new Button(event -> {
+            App.close();
+        }, "Exit");
+
         options.add(exitButton);
 
-        // make menu
-        OptionMenu menu = new OptionMenu(options, "=== Main Menu ===");
+        // Menu title
+        String title = "Main Menu";
+
+        if (Session.online() && !Session.expired()) {
+            title = "Online as " + Session.client().getName();
+        }
+
+        OptionMenu menu = new OptionMenu(options, title);
         add(menu);
     }
 

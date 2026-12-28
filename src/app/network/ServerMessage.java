@@ -89,7 +89,7 @@ public class ServerMessage {
                          ArrayList<String> listDetails) {
         this.type = type;
         this.subtype = subtype;
-        this.listDetails = listDetails;
+        this.listDetails = new ArrayList<>(listDetails);
     }
 
     /**

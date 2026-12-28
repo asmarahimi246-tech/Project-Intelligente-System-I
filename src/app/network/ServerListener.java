@@ -58,32 +58,23 @@ public class ServerListener implements Runnable {
     @Override
     public void run() {
         Logger.logDebug("ServerListener started");
-        
+
         try {
             while (!clientClosing.getAsBoolean() && (rawMessage = reader.readLine()) != null) {
-                // Ignore startup messages that aren't part of the protocol.
-                if (!rawMessage.startsWith("OK")
-                        && !rawMessage.startsWith("ERR")
-                        && !rawMessage.startsWith("SVR")) {
-
-                    Logger.logDebug("Ignoring unrecognized server message: " + rawMessage);
+                System.out.println("SERVER: " + rawMessage);
+                if (!rawMessage.startsWith("OK") && !rawMessage.startsWith("ERR") && !rawMessage.startsWith("SVR")) {
+                    Logger.logDebug("Ignoring message: " + rawMessage);
                     continue;
                 }
-
-                // get a message handler
                 ServerMessage message = handler.handleMessage(rawMessage);
                 Logger.logDebug(rawMessage);
 
-                // sort by type
-                if (message.getType() == MessageType.ERR) {
-                    System.err.println("[error] " + message);
-                    errorFlag = true;
-                    synchronized (messageMonitor) {
-                        messageMonitor.notifyAll();
-                    }
-                } else if (message.getType() == MessageType.OK) {
+                // Command responses
+                if (message.getType() == MessageType.OK || message.getType() == MessageType.ERR) {
                     okQueue.add(message);
                 } else if (message.getType() == MessageType.SVR) {
+
+                    // Server events
                     synchronized (messageMonitor) {
                         svrQueue.add(message);
                         messageMonitor.notifyAll();
@@ -93,11 +84,15 @@ public class ServerListener implements Runnable {
         } catch (IOException e) {
             if (!clientClosing.getAsBoolean()) {
                 Logger.logDebug("Server connection lost");
-                e.printStackTrace();
+            }
+        } finally {
+            errorFlag = true;
+            okQueue.offer(new ServerMessage(MessageType.ERR, "Connection closed"));
+            synchronized (messageMonitor) {
+                messageMonitor.notifyAll();
             }
         }
-
-        Logger.logDebug("CLosing server the connection");
+        Logger.logDebug("Closing server connection");
     }
 
     /**
