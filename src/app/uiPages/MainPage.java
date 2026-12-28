@@ -43,11 +43,19 @@ public class MainPage extends Page {
 
         // Return to login page
         // Logout
-        Button logoutButton = new Button(event -> {
-            Session.logout();
-            manager.setCurrentPage(new LoginPage());
-        }, "Logout");
-        options.add(logoutButton);
+        if (Session.online()) {
+            Button logoutButton = new Button(event -> {
+                Session.logout();
+                manager.setCurrentPage(new LoginPage());
+            }, "Logout");
+            options.add(logoutButton);
+
+        } else {
+            Button loginButton = new Button(event -> {
+                manager.setCurrentPage(new LoginPage());
+            }, "Back to login");
+            options.add(loginButton);
+        }
 
         // Exit application
         Button exitButton = new Button(event -> {
