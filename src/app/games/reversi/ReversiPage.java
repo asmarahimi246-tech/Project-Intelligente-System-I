@@ -145,32 +145,41 @@ public class ReversiPage extends Page implements GamePage {
      * @param board board
      */
     public void printBoard(Board board) {
-        String toPrint = "";
+        Player current = game.model.getCurrentPlayer();
+
+        ArrayList<Tile> validTiles =
+                board.getValidTilesToPlaceOn(current);
+
+        System.out.println("Geldige zetten zijn gemarkeerd met *");
 
         for (int row = 0; row < 8; row++) {
+
             for (int col = 0; col < 8; col++) {
-                Player owner = board.getByPos(new Vector2(row, col)).getOwner();
+
+                Tile tile = board.getByPos(new Vector2(row, col));
+                Player owner = tile.getOwner();
 
                 if (col != 0) {
-                    toPrint += "|";
+                    System.out.print("|");
                 }
 
                 if (owner == null) {
-                    int id = (row) * 8 + col + 1;
 
-                    if (id < 10) {
-                        toPrint += " " + id;
+                    int id = row * 8 + col + 1;
+
+                    if (validTiles.contains(tile)) {
+                        System.out.printf("%2d*", id);
                     } else {
-                        toPrint += "" + id;
+                        System.out.printf("%3d", id);
                     }
+
                 } else {
-                    String symbol = game.getSymbol(owner);
-                    toPrint += " " + symbol;
+                    System.out.printf(" %s ", game.getSymbol(owner));
                 }
             }
-            toPrint += "\n";
+
+            System.out.println();
         }
-        System.out.println(toPrint);
     }
 
     /**
@@ -204,6 +213,7 @@ public class ReversiPage extends Page implements GamePage {
 
         String name = game.model.getCurrentPlayer().getName();
         System.out.println("its your turn " + name);
+        System.out.println("* = geldige zet");
     }
 
     /**
@@ -246,27 +256,91 @@ public class ReversiPage extends Page implements GamePage {
      *
      * @return a reversiMove
      */
+
     private ReversiMove cliInput() {
 
         Board board = game.model.getBoard();
         Player current = game.model.getCurrentPlayer();
+
+        // Haal alle geldige zetten op
         ArrayList<Tile> valid = board.getValidTilesToPlaceOn(current);
 
-        // get input
-        System.out.println("give number (1-64)");
+        // Toon het bord met geldige zetten
+        System.out.println();
+        System.out.println("Geldige zetten zijn gemarkeerd met *");
+        System.out.println();
+
+        for (int row = 0; row < 8; row++) {
+            for (int col = 0; col < 8; col++) {
+
+                Tile tile = board.getByPos(new Vector2(row, col));
+                Player owner = tile.getOwner();
+
+                if (col != 0) {
+                    System.out.print("|");
+                }
+
+                if (owner == null) {
+                    int id = row * 8 + col + 1;
+
+                    if (valid.contains(tile)) {
+                        System.out.printf("%2d*", id);
+                    } else {
+                        System.out.printf("%3d", id);
+                    }
+
+                } else {
+                    System.out.printf(" %s ", game.getSymbol(owner));
+                }
+            }
+
+            System.out.println();
+        }
+
+        // Toon de geldige nummers
+        System.out.println();
+        System.out.println("Je geldige zetten zijn:");
+
+        for (Tile tile : valid) {
+            Vector2 position = tile.getPosition();
+
+            int number = position.x() * 8 + position.y() + 1;
+
+            System.out.print(number + " ");
+        }
+
+        System.out.println();
+
+        // Vraag invoer totdat een geldige zet wordt gekozen
         Scanner scanner = ScannerSingleton.getInstance();
-        CLIIntegerField xfield = new CLIIntegerField.Builder(scanner, "Something went wrong.")
-                .max(64)
-                .min(1)
-                .defaultInput(1)
-                .build();
-        int number = xfield.getInput();
 
-        int index = number - 1;
-        int row = index / 8;
-        int col = index % 8;
+        while (true) {
 
+            System.out.println("Geef een geldig nummer (1-64):");
 
-        return new ReversiMove(new Vector2(row, col));
+            CLIIntegerField xfield = new CLIIntegerField.Builder(
+                    scanner,
+                    "Ongeldige invoer. Probeer opnieuw."
+            )
+                    .max(64)
+                    .min(1)
+                    .defaultInput(1)
+                    .build();
+
+            int number = xfield.getInput();
+
+            int index = number - 1;
+            int row = index / 8;
+            int col = index % 8;
+
+            Tile selectedTile = board.getByPos(new Vector2(row, col));
+
+            if (valid.contains(selectedTile)) {
+                return new ReversiMove(new Vector2(row, col));
+            }
+
+            System.out.println("Deze zet is niet geldig. Kies een gemarkeerde positie.");
+        }
     }
+
 }
