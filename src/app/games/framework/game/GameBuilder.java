@@ -279,22 +279,14 @@ public abstract class GameBuilder<G extends Game, B extends GameBuilder<G, B>> {
                 socket = new Socket("localhost", Config.LOCALPORT);
             } else {
                 if (Config.ONLINEIP == null) {
-                    throw new IllegalStateException(
-                            "ONLINEIP is not setup correctly in Config.java"
-                    );
+                    throw new IllegalStateException("ONLINEIP is niet ingesteld in Config.java");
                 }
-                socket = new Socket(
-                        Config.ONLINEIP,
-                        Config.ONLINEPORT
-                );
+                socket = new Socket(Config.ONLINEIP, Config.ONLINEPORT);
             }
             client = new Client(socket);
         } catch (Exception e) {
-            throw new IllegalStateException(
-                    "Cant make a connection with the server. " +
-                            "check the IP address and port.",
-                    e
-            );
+            // TODO: handle exception
+            throw new IllegalStateException("Kan geen verbinding maken met de gameserver. " + "Controleer het IP-adres en de poort.", e);
         }
     }
 }
