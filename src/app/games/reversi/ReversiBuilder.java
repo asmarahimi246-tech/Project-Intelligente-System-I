@@ -115,7 +115,9 @@ public class ReversiBuilder extends GameBuilder<ReversiGame, ReversiBuilder> {
                 .orElseThrow(() -> new IlligalPlayerOptionException("An online game needs an online opponent"));
 
         // set logical display name
-        online.setName("you");
+        if (mode != GameMode.TOURNAMENT) {
+            online.setName("you");
+        }
 
         // wait for match
         // wait for match
@@ -196,7 +198,7 @@ public class ReversiBuilder extends GameBuilder<ReversiGame, ReversiBuilder> {
     @Override
     public void close() {
         if (mode == GameMode.ONLINE || mode == GameMode.TOURNAMENT) {
-            client.close();
+            closeOwnedClient();
         }
     }
 }

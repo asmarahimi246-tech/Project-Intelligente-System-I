@@ -14,17 +14,22 @@ public final class Session {
     }
 
     public static boolean expired() {
-        return online() && !current.connected();
+        Client client = current;
+        return client != null && !client.connected();
     }
 
-    public static void start(Client client) {
+    public static synchronized void start(Client client) {
         current = client;
     }
 
-    public static void logout() {
-        if (current != null) {
-            current.close();
+    public static synchronized void logout() {
+        logout(current);
+    }
+
+    public static synchronized void logout(Client client) {
+        if (client != null && current == client) {
+            current = null;
+            client.close();
         }
-        current = null;
     }
 }

@@ -9,6 +9,9 @@ import java.util.ArrayList;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 import javax.naming.TimeLimitExceededException;
 
@@ -33,6 +36,7 @@ public class Client {
     private ServerListener listener;
     private String name = null;
     private final Object messageMonitor = new Object();
+    private final Map<String, ServerMessage> map = new LinkedHashMap<>();
 
     /**
      * Subscribes to the game
@@ -255,6 +259,61 @@ public class Client {
 
     public boolean hasMatch() {
         return listener.svrQueue.stream().anyMatch(message -> message.getAddon() == MessageAddon.MATCH);
+    }
+
+    public boolean hasChallengeMatch(String game) {
+        synchronized (messageMonitor) {
+            List<ServerMessage> previousGameEvents = new ArrayList<>();
+            for (ServerMessage message : listener.svrQueue) {
+                if (message.getAddon() == MessageAddon.MATCH) {
+                    if (!game.equalsIgnoreCase(message.getDetailValue("GAMETYPE"))) {
+                        return false;
+                    }
+                    // Old move and result events belong to the previous match.
+                    listener.svrQueue.removeAll(previousGameEvents);
+                    return true;
+                }
+
+                if (message.getSubtype() == MessageSubtype.GAME
+                        && message.getAddon() != MessageAddon.CHALLENGE
+                        && message.getAddon() != MessageAddon.CANCELLED) {
+                    previousGameEvents.add(message);
+                }
+            }
+            return false;
+        }
+    }
+
+    public List<ServerMessage> getInvitations(String game) {
+        synchronized (messageMonitor) {
+            ServerMessage event;
+            while ((event = pollInvitation()) != null) {
+                String number = event.getDetailValue("CHALLENGENUMBER");
+                if (number == null) {
+                    continue;
+                }
+
+                if (event.getAddon() == MessageAddon.CANCELLED) {
+                    map.remove(number);
+                } else {
+                    map.put(number, event);
+                }
+            }
+
+            List<ServerMessage> matching = new ArrayList<>();
+            for (ServerMessage invitation : map.values()) {
+                if (game.equalsIgnoreCase(invitation.getDetailValue("GAMETYPE"))) {
+                    matching.add(invitation);
+                }
+            }
+            return matching;
+        }
+    }
+
+    public void forgetInvitation(String number) {
+        synchronized (messageMonitor) {
+            map.remove(number);
+        }
     }
 
     public ServerMessage pollInvitation() {
