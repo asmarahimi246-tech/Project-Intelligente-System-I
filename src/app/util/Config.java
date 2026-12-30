@@ -20,7 +20,7 @@ public class Config {
     public static final String ONLINEIP = "127.0.0.1";
 
     /** Port used by the online server. */
-    public static final int ONLINEPORT = 2323;
+    public static final int ONLINEPORT = 7789;
     /** Whether debug mode is enabled. */
     public static final boolean DEBUG = false;
 
