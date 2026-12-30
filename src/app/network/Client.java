@@ -103,18 +103,9 @@ public class Client {
      */
     public boolean isOk() {
         try {
-<<<<<<< HEAD
-            if (listener.isError()) {
-                Logger.logErr("Error received from server");
-                throw new InterruptedException();
-            }
-            if (listener.okQueue.poll(Config.DEFAULT_TIMEOUT, TimeUnit.MILLISECONDS) != null) {
-                ok = true;
-=======
             ServerMessage reply = listener.okQueue.poll(6, TimeUnit.SECONDS);
             if (reply != null) {
                 return reply.getType() == MessageType.OK;
->>>>>>> 29ed093 (LoginPage Added)
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();

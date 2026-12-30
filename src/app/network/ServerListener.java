@@ -51,9 +51,9 @@ public class ServerListener implements Runnable {
         this.messageMonitor = messageMonitor;
     }
 
-    /**    (non-Javadoc)
+    /**
      * 
-     * @see java.lang.Runnable#run()
+     *
      */
     @Override
     public void run() {
@@ -69,19 +69,20 @@ public class ServerListener implements Runnable {
                 ServerMessage message = handler.handleMessage(rawMessage);
                 Logger.logDebug(rawMessage);
 
-<<<<<<< HEAD
+
                 // sort by type
-                if (message.getType() == MessageType.ERR) {
-                    Logger.logErr("error from server" + rawMessage);
-                    errorFlag = true;
+                if (message.getType() == MessageType.OK || message.getType() == MessageType.ERR) {
+                    okQueue.add(message);
+                } else if (message.getType() == MessageType.SVR) {
                     synchronized (messageMonitor) {
+                        svrQueue.add(message);
                         messageMonitor.notifyAll();
                     }
-                } else if (message.getType() == MessageType.OK) {
-=======
+                }
+
                 // Command responses
                 if (message.getType() == MessageType.OK || message.getType() == MessageType.ERR) {
->>>>>>> 29ed093 (LoginPage Added)
+
                     okQueue.add(message);
                 } else if (message.getType() == MessageType.SVR) {
 

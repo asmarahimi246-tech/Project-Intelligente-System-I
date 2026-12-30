@@ -17,11 +17,8 @@ public class Config {
     /** Port used by the local server. */
     public static final int LOCALPORT = 2323;
     /** IP address of the online server, or {@code null} if not configured. */
-<<<<<<< HEAD
-    public static final String ONLINEIP = "localhost";
-=======
     public static final String ONLINEIP = "127.0.0.1";
->>>>>>> 29ed093 (LoginPage Added)
+
     /** Port used by the online server. */
     public static final int ONLINEPORT = 2323;
     /** Whether debug mode is enabled. */

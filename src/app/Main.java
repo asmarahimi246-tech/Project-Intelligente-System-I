@@ -3,13 +3,9 @@ package app;
 import app.uiPages.MainPage;
 import app.uiPages.context.Page;
 import app.uiPages.context.PageManager;
-<<<<<<< HEAD
 import app.util.Logger;
-=======
 import app.uiPages.LoginPage;
 import app.util.Config;
->>>>>>> 29ed093 (LoginPage Added)
-
 import java.io.IOException;
 
 /**
