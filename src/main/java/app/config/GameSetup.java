@@ -72,9 +72,9 @@ public class GameSetup {
     public GameConfig build() {
 
         if (mode == null ||
-                gameType == null ||
-                p1Type == null ||
-                p2Type == null) {
+            gameType == null ||
+            p1Type == null ||
+            p2Type == null) {
 
             throw new IllegalStateException(
                     "Game configuration is incomplete"

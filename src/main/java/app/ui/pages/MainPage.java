@@ -47,14 +47,12 @@ public class MainPage extends Page {
     }
 
     @Override
-    public MenuOption getCLIMenuOption() {
+    public MenuOption getCLIMenuOption(String input) {
 
-        setChoice(ui.getInput());
-
-        return switch (choice) {
-            case "p" -> MenuOption.START;
-            case "x" -> MenuOption.EXIT;
-            default -> MenuOption.INVALID;
+        return switch (input) {
+            case "p" -> START;
+            case "x" -> EXIT;
+            default -> INVALID;
         };
     }
 }

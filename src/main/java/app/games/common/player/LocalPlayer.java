@@ -25,11 +25,10 @@ public class LocalPlayer implements Player {
     }
 
     @Override
-    public Move getMove() {
+    public Move getMove() throws InterruptedException {
         return input.awaitMove();
     }
 
-    @Override 
     public void setName() {
         this.name = input.awaitName();
     }

@@ -1,64 +1,54 @@
 package app.games.common.game;
 
 import app.games.common.player.Player;
+import app.ui.gamedisplay.GameDisplay;
 
 // TODO: display game state/info
 /**
  * The view of a game
  */
-public abstract class GameView {
+public interface GameView {
 
+    void setDisplay(GameDisplay display);
     /**
      * Displays the board
+     *
      * @param board
      */
-    public abstract void displayBoard(char[] board);
+    void displayBoard(char[] board);
 
     /**
-     * Displays the name of the player that can currently move
-     * 
-     * @param playerName the name of the player
+     * Dsiplays a prompt
+     *
+     * @param prompt prompt to user
      */
-    public void displayPlayerToMove(String playerName) {
-        System.out.println("Player to move: " + playerName);
-    }
+    void displayPrompt(String prompt);
 
     /**
-     * Displays an invalid move
+     * Displays the winner
+     *
+     * @param winner player who won
      */
-    public void displayInvalidMove() {
-        System.out.println("Invalid move");
-    }
-
-    /**
-     * Displays the results of a ganme
-     * 
-     * @param result the results of the game
-     * @param currentPlayer the current player
-     */
-    public void displayGameResult(GameResult result,
-                           Player currentPlayer) {
-        String resultPrint = result.toString();
-        String playerPrint = currentPlayer.getName();
-
-        System.out.printf("Game result: %s %s", playerPrint, resultPrint);
-    }
-
-    /**
-     * Displays a prompt
-     * 
-     * @param prompt
-     */
-    public void displayPrompt(String prompt) {
-        System.out.print(prompt);
-    }
+    void displayWinner(Player winner);
 
     /**
      * Displays a message
-     * 
-     * @param message the message to display
+     *
+     * @param message message to display
      */
-    public void displayMessage(String message) {
-        System.out.println(message);
-    }
+    void displayMessage(String message);
+
+    /**
+     * Displays an error message
+     *
+     * @param error error to display
+     */
+    void displayError(String error);
+
+    /**
+     * Displays the name of the player that can currently move
+     *
+     * @param playerName the name of the player
+     */
+    void displayPlayerToMove(String playerName);
 }

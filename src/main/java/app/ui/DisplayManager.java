@@ -1,14 +1,11 @@
 package app.ui;
 
-import app.ui.commands.BackCmd;
-import app.ui.commands.Command;
-import app.ui.commands.ExitCmd;
-import app.ui.commands.InvalidOptionCmd;
-import app.ui.commands.MenuOption;
-import app.ui.commands.StartCmd;
-import app.ui.commands.ToMainMenuCmd;
+import app.ui.commands.*;
+import app.ui.menus.*;
+
 import app.ui.pages.MainPage;
 import app.ui.pages.Page;
+import app.ui.types.*;
 
 import java.util.EnumMap;
 import java.util.LinkedList;
@@ -25,10 +22,8 @@ public class DisplayManager {
             new EnumMap<>(MenuOption.class);
 
     private final UI ui;
-    private final UiOption uiType;
 
     private JPanel mainPanel;
-    private JPanel navPanel;
     private MainFrame mainFrame;
 
     private Page currentPage;
@@ -42,7 +37,6 @@ public class DisplayManager {
      * @param uiType the UI type
      */
     public DisplayManager(UiOption uiType) {
-        this.uiType = uiType;
 
         switch (uiType) {
             case CLI -> this.ui = new CLI();
@@ -57,7 +51,7 @@ public class DisplayManager {
         currentPage = new MainPage(ui);
         pageHistory.addLast(currentPage);
 
-        if (uiType == UiOption.GUI) {
+        if (ui instanceof GUI) {
             mainFrame = new MainFrame();
             mainPanel = mainFrame.getMainPanel();
 
@@ -103,7 +97,7 @@ public class DisplayManager {
      */
     public void run() {
 
-        if (uiType == UiOption.CLI) {
+        if (ui instanceof CLI) {
             runCLI();
         } else {
             renderCurrentPage();
@@ -117,14 +111,22 @@ public class DisplayManager {
 
         while (running) {
 
-            currentPage.createCLI();
             if (!currentPage.getClass().equals(MainPage.class)) {
                 GlobalMenu.createCLI();
             }
 
-            MenuOption option = currentPage.getCLIMenuOption();
+            currentPage.createCLI();
 
-            dispatch(option);
+            String input = ui.getInput();
+
+            MenuOption globalOption = getGlobalOption(input);
+
+            if (globalOption != null) {
+                dispatch(globalOption);
+            } else {
+                // Let the current page handle its own input
+                dispatch(currentPage.getCLIMenuOption(input));
+            }
         }
     }
 
@@ -137,7 +139,7 @@ public class DisplayManager {
             return;
         }
 
-        if (uiType == UiOption.GUI) {
+        if (ui instanceof GUI) {
 
             if (!SwingUtilities.isEventDispatchThread()) {
                 SwingUtilities.invokeLater(this::renderCurrentPage);
@@ -146,7 +148,7 @@ public class DisplayManager {
 
             mainPanel = currentPage.createGUI(this::dispatch);
 
-            navPanel = null;
+            JPanel navPanel = null;
 
             if (!currentPage.getClass().equals(MainPage.class)) {
                 navPanel = GlobalMenu.createGUI(this::dispatch);
@@ -163,7 +165,7 @@ public class DisplayManager {
      */
     public void dispatch(MenuOption option) {
 
-        if (uiType == UiOption.GUI &&
+        if (ui instanceof GUI &&
                 !SwingUtilities.isEventDispatchThread()) {
 
             SwingUtilities.invokeLater(() -> dispatch(option));
@@ -178,7 +180,7 @@ public class DisplayManager {
             currentPage.executeCommand(option);
         }
 
-        if (uiType == UiOption.GUI) {
+        if (ui instanceof GUI) {
             renderCurrentPage();
         }
     }
@@ -190,8 +192,14 @@ public class DisplayManager {
      */
     public void setCurrentPage(Page page) {
 
+        currentPage.onExit();
+
         pageHistory.addLast(page);
         currentPage = page;
+
+        if (ui instanceof GUI) {
+            page.onEnter(this::dispatch);
+        }
 
         renderCurrentPage();
     }
@@ -204,6 +212,8 @@ public class DisplayManager {
         if (pageHistory.size() <= 1) {
             return;
         }
+
+        currentPage.onExit();
 
         pageHistory.removeLast();
         currentPage = pageHistory.getLast();
@@ -227,6 +237,8 @@ public class DisplayManager {
      */
     public void returnToMainMenu() {
 
+        currentPage.onExit();
+
         Page mainPage = new MainPage(ui);
 
         pageHistory.clear();
@@ -241,6 +253,8 @@ public class DisplayManager {
      * Stops the display manager
      */
     public void stop() {
+
+        currentPage.onExit();
 
         running = false;
         ui.close();
@@ -266,5 +280,15 @@ public class DisplayManager {
      */
     public UI getUI() {
         return ui;
+    }
+
+    private MenuOption getGlobalOption(String input) {
+
+        return switch (input) {
+            case "b" -> MenuOption.BACK;
+            case "m" -> MenuOption.MAIN;
+            case "x" -> MenuOption.EXIT;
+            default -> null;
+        };
     }
 }

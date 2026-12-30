@@ -3,13 +3,14 @@ package app.ui.pages;
 import app.config.GameConfig;
 import app.config.GameSetup;
 import app.ui.DisplayManager;
-import app.ui.UI;
+import app.ui.types.UI;
 import app.ui.commands.ConfirmCmd;
-import app.ui.commands.MenuOption;
+import app.ui.menus.MenuOption;
 import app.ui.commands.ResetCmd;
 
-import javax.swing.JPanel;
+import javax.swing.*;
 
+import java.awt.*;
 import java.util.function.Consumer;
 
 /**
@@ -41,24 +42,37 @@ public class ConfirmSetupPage extends Page{
     }
 
     @Override
+    public void onEnter(Consumer<MenuOption> dispatch) {
+
+        int result = JOptionPane.showConfirmDialog(
+                null,
+                config.toString(),
+                "Confirm Setup?",
+                JOptionPane.YES_NO_OPTION
+        );
+
+        if (result == JOptionPane.YES_OPTION) {
+            dispatch.accept(MenuOption.CONFIRM);
+        } else {
+            dispatch.accept(MenuOption.RESET);
+        }
+    }
+
+    @Override
     public JPanel createGUI(Consumer<MenuOption> dispatch) {
-return null;
+        return new JPanel();
     }
 
     @Override
     public void createCLI() {
         System.out.println("\n== Confirm Game Setup ==\n");
         System.out.println("Chosen setup");
-        System.out.println("[Game] " + config.getType());
-        System.out.println("[Mode] " + config.getMode());
-        System.out.println("[Player 1] " + config.getP1Type());
-        System.out.println("[Player 2] " + config.getP2Type());
+        System.out.println(config.toString());
         System.out.print("Is this correct? [y/n]: ");
     }
 
     @Override
-    public MenuOption getCLIMenuOption() {
-        String input = ui.getInput();
+    public MenuOption getCLIMenuOption(String input) {
 
         if (input.equals("y")){
             return MenuOption.CONFIRM;

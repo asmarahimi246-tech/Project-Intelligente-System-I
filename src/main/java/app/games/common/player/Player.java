@@ -21,11 +21,6 @@ public interface Player {
      * 
      * @return the move
      */
-    public Move getMove();
-
-    /**
-     * Sets the name of a player
-     */
-    public void setName();
+    public Move getMove() throws InterruptedException;
 
 }

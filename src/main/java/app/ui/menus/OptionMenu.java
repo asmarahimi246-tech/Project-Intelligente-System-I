@@ -1,6 +1,4 @@
-package app.ui;
-
-import app.Config;
+package app.ui.menus;
 
 import app.Config;
 

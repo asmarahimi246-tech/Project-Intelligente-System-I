@@ -25,7 +25,7 @@ public class BotPlayer implements Player {
     }
 
     @Override
-    public void setName() {
+    public void setName(String name) {
 
     }
 

@@ -42,7 +42,7 @@ public class OnlinePlayer implements Player {
     }
 
     @Override
-    public void setName() {
+    public void setName(String name) {
 
     }
 

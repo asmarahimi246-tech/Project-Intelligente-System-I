@@ -4,6 +4,8 @@ import app.games.common.game.Board;
 import app.games.common.game.GameModel;
 import app.games.common.game.GameResult;
 
+import static app.games.common.game.GameResult.*;
+
 /**
  * The model for a tic tac toe game
  * 
@@ -72,4 +74,20 @@ public class TicTacToeModel extends GameModel {
         }
         return false;
     }
+
+    @Override
+    public GameResult checkGameResult() {
+
+        if (isWinningMove(sym1) || isWinningMove(sym2)) {
+            return WIN;
+        }
+
+        if (isBoardFull()) {
+            return DRAW;
+        }
+
+        return null;
+    }
+
+
 }

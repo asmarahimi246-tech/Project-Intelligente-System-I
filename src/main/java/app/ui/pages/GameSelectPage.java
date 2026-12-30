@@ -66,11 +66,9 @@ public class GameSelectPage extends Page {
     }
 
     @Override
-    public MenuOption getCLIMenuOption() {
+    public MenuOption getCLIMenuOption(String input) {
 
-        setChoice(ui.getInput());
-
-        return switch (choice) {
+        return switch (input) {
             case "1" -> MenuOption.TIC_TAC_TOE;
             case "2" -> MenuOption.REVERSI;
             default -> MenuOption.INVALID;

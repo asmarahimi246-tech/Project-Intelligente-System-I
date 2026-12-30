@@ -6,7 +6,7 @@ import app.config.PlayerSetup;
 import app.games.common.game.Game;
 import app.games.common.move.PlayerInput;
 import app.ui.DisplayManager;
-import app.ui.pages.GamePage;
+import app.ui.pages.PlayGamePage;
 
 /**
  * A command to comfirm the settings for a game
@@ -38,6 +38,6 @@ public class ConfirmCmd implements Command {
     @Override
     public void execute() {
         display.setCurrentPage(
-                new GamePage(display.getUI(), game, display, playerInput));
+                new PlayGamePage(display.getUI(), game, display, playerInput));
     }
 }

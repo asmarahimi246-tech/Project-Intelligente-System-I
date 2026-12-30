@@ -3,7 +3,7 @@ package app;
 import javax.swing.SwingUtilities;
 
 import app.ui.DisplayManager;
-import app.ui.UiOption;
+import app.ui.types.UiOption;
 
 /**
  * The application
@@ -29,8 +29,4 @@ public class App {
             }
         }
     }
-
-//    private void setUiType() {
-//        JOptionPane
-//    }
 }

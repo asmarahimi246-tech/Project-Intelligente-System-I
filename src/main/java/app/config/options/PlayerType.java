@@ -5,5 +5,12 @@ package app.config.options;
  */
 public enum PlayerType {
     HUMAN,
-    BOT
+    BOT;
+
+    // string formatting
+    @Override
+    public String toString() {
+        return name().charAt(0)
+                + name().substring(1).toLowerCase();
+    }
 }

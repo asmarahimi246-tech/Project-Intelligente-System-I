@@ -24,10 +24,8 @@ import java.util.List;
 public class GameBuilder {
     private final GameConfig config;
     private final List<Player> players;
-    private final PlayerInput playerInput; // isnt used
 
     /**
-     * TODO:
      * GameBuilder
      * 
      * Builds games
@@ -41,7 +39,6 @@ public class GameBuilder {
                        PlayerInput playerInput) {
         this.config = config;
         this.players = players;
-        this.playerInput = playerInput;
     }
 
     /**

@@ -17,6 +17,9 @@ public class Game implements Runnable {
     private char[] board;
     private Player winner;
 
+    private volatile GameState state;
+    private volatile boolean running;
+
     /**
      * Makes a game
      * 
@@ -30,11 +33,40 @@ public class Game implements Runnable {
         this.model = controller.model;
         this.view = controller.view;
         this.board = model.getBoard().board();
+        this.state = READY;
     }
 
     @Override
     public void run() {
-        play();
+        try {
+            running = true;
+            state = IN_PROGRESS;
+
+            play();
+
+            if (running) {
+                state = FINISHED;
+            }
+
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            state = CANCELLED;
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            state = CRASH;
+
+        } finally {
+            running = false;
+        }
+    }
+
+    public void stop() {
+        running = false;
+    }
+
+    public boolean isRunning() {
+        return running;
     }
 
     /**
@@ -49,7 +81,8 @@ public class Game implements Runnable {
         currentPlayer = players.get(new Random().nextInt(players.size()));
 
 
-        while (true) {
+        while (running && !Thread.currentThread().isInterrupted()) {
+
             for (Player player : players) {
 
                 if (model.isGameOver()) {
@@ -62,6 +95,7 @@ public class Game implements Runnable {
                 if (player != currentPlayer) {
                     currentPlayer = player;
                 }
+
                 controller.turn(currentPlayer, counter);
                 counter++;
             }
@@ -109,51 +143,26 @@ public class Game implements Runnable {
     public GameView getView() {
         return view;
     }
+
+    public GameState getState() {
+        return state;
+    }
+
+    /**
+     * Gets the name of the game
+     *
+     * @return the name
+     */
+    @Override
+    public String toString() {
+        return controller.toString();
+    }
+
+    public void setState(GameState gameState) {
+        this.state = gameState;
+    }
+
+    public List<Player> getPlayers() {
+        return players;
+    }
 }
-//
-//private final GameController controller;
-//private final List<Player> players;
-//private Player p1;
-//private Player p2;
-//private boolean running;
-//
-//public Game(GameController controller,
-//            List<Player> players) {
-//    this.controller = controller;
-//    this.players = players;
-//    setPlayers();
-//    this.p1 = getPlayer1();
-//    this.p2 = getPlayer2();
-//}
-//
-//public Player getPlayer1() {
-//    return p1;
-//}
-//
-//public Player getPlayer2() {
-//    return p2;
-//}
-//
-//public GameController getController() {
-//    return controller;
-//}
-//
-//private void setPlayers() {
-//    p1 = players.getFirst();
-//    p2 = players.getLast();
-//}
-//
-//public boolean isRunning() {
-//    return running;
-//}
-//
-//private void endGame() {
-//    running = false;
-//}
-//
-//public void playGame() {
-//    while (running) {
-//        controller.play();
-//    }
-//    endGame();
-//}

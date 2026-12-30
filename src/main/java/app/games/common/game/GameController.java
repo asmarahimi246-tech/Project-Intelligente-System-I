@@ -34,9 +34,10 @@ public abstract class GameController {
      */
     public void turn(Player player, int counter) {
         Move move;
+
         char symbol = model.currentSymbol;
 
-            while (true) {
+            while (!model.isGameOver()) {
                 view.displayPlayerToMove(player.getName());
                 move = player.getMove();
 
@@ -44,18 +45,21 @@ public abstract class GameController {
                     break;
                 }
 
-                view.displayInvalidMove();
+                view.displayMessage("Invalid move, try again");
             }
 
-            model.placeMove(move);
-            view.displayBoard(updateBoard(symbol, move));
+            if (move != null) {
 
-            while (counter >= 4) {
-                if (model.isWinningMove(symbol)) {
-                    return;
+                model.placeMove(move);
+                view.displayBoard(updateBoard(symbol, move));
+
+                while (counter >= 4) {
+                    if (model.isWinningMove(symbol)) {
+                        return;
+                    }
+                    model.switchSymbol();
+                    counter++;
                 }
-                model.switchSymbol();
-                counter++;
             }
 
         model.switchSymbol();
@@ -76,6 +80,9 @@ public abstract class GameController {
 
     @Override
     public String toString() {
-        return this.getClass().getSimpleName();
+        String toReturn = this.getClass().getSimpleName();
+        toReturn = toReturn.substring(0,toReturn.length()-10);
+
+        return toReturn;
     }
 }

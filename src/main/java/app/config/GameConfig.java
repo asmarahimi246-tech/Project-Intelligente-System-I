@@ -8,29 +8,40 @@ import app.config.options.PlayerType;
  * The config needed for making a game
  */
 public class GameConfig {
+
     private final GameMode mode;
     private final GameType type;
-    private final PlayerType player1;
-    private final PlayerType player2;
+    private final PlayerType p1;
+    private final PlayerType p2;
 
     /**
      * TODO: players as list
      * Makes a config
-     * 
-     * @param mode the mode
+     *  @param mode the mode
+     *
      * @param type the type
-     * @param player1 first player
-     * @param player2 second player
+     * @param p1   first player
+     * @param p2   second player
      */
     public GameConfig(GameMode mode,
                       GameType type,
-                      PlayerType player1,
-                      PlayerType player2) {
+                      PlayerType p1,
+                      PlayerType p2) {
         this.mode = mode;
         this.type = type;
-        this.player1 = player1; // you/user
-        this.player2 = player2; // opponent
+        this.p1 = p1; // you/user
+        this.p2 = p2; // opponent
+    }
 
+    @Override
+    public String toString() {
+        return """
+                Game: %s
+                Mode: %s
+                Player 1: %s
+                Player 2: %s
+                """.formatted(type, mode,
+                p1, p2);
     }
 
     /**
@@ -46,7 +57,7 @@ public class GameConfig {
      * 
      * @return the player type
      */
-    public PlayerType getP1Type() { return player1; }
+    public PlayerType getP1Type() { return p1; }
 
     /**
      * TODO: as list
@@ -54,7 +65,7 @@ public class GameConfig {
      * 
      * @return the player type
      */
-    public PlayerType getP2Type() { return player2; }
+    public PlayerType getP2Type() { return p2; }
 
     /**
      * Gets the game mode
@@ -62,4 +73,5 @@ public class GameConfig {
      * @return the game mode
      */
     public GameMode getMode() { return mode; }
+
 }

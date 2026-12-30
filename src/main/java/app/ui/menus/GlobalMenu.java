@@ -1,6 +1,4 @@
-package app.ui;
-
-import app.ui.commands.MenuOption;
+package app.ui.menus;
 
 import javax.swing.*;
 import javax.swing.Box.Filler;
@@ -135,7 +133,7 @@ public class GlobalMenu {
      * Creates a CLI
      */
     public static void createCLI() {
-        System.out.println("[b] Back");
+        System.out.println("\n[b] Back");
         System.out.println("[m] Return to Main Menu");
         System.out.println("[x] Exit");
     }

@@ -9,7 +9,9 @@ import app.ui.commands.SetModeCmd;
 
 import java.util.function.Consumer;
 
-import javax.swing.JPanel;
+import javax.swing.*;
+
+import static app.ui.menus.MenuOption.*;
 
 /**
  * The page to set the game mode
@@ -40,7 +42,23 @@ public class ModePage extends Page {
 
     @Override
     public JPanel createGUI(Consumer<MenuOption> dispatch) {
-        return null;
+
+        JButton localBtn = new JButton("Local");
+        JButton remoteBtn = new JButton("Remote");
+
+        JButton[] buttons = {localBtn, remoteBtn};
+
+        OptionMenu menu = new OptionMenu(buttons, "Game Mode");
+
+        localBtn.addActionListener(e ->
+            dispatch.accept(LOCAL)
+        );
+
+        remoteBtn.addActionListener(e ->
+                dispatch.accept(ONLINE)
+        );
+
+        return menu.getPanel();
     }
 
     @Override
@@ -53,13 +71,12 @@ public class ModePage extends Page {
     }
 
     @Override
-    public MenuOption getCLIMenuOption() {
-        String input = ui.getInput();
+    public MenuOption getCLIMenuOption(String input) {
 
         return switch (input) {
-            case "1" -> MenuOption.LOCAL;
-            case "2" -> MenuOption.REMOTE;
-            default -> MenuOption.INVALID;
+            case "1" -> LOCAL;
+            case "2" -> ONLINE;
+            default -> INVALID;
         };
     }
 
@@ -67,9 +84,9 @@ public class ModePage extends Page {
      * Registers extra commands for setting the game mode
      */
     private void registerCommands() {
-        addCommand(MenuOption.LOCAL,
+        addCommand(LOCAL,
                 new SetModeCmd(setup, GameMode.LOCAL, display));
-        addCommand(MenuOption.REMOTE,
+        addCommand(ONLINE,
                 new SetModeCmd(setup, GameMode.ONLINE, display));
     }
 }

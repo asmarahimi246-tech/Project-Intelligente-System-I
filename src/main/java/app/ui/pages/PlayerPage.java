@@ -2,10 +2,10 @@ package app.ui.pages;
 
 import app.config.GameSetup;
 import app.config.options.PlayerType;
+
 import app.ui.DisplayManager;
-import app.ui.OptionMenu;
-import app.ui.UI;
-import app.ui.commands.MenuOption;
+import app.ui.menus.*;
+import app.ui.types.UI;
 import app.ui.commands.SetPlayer1Cmd;
 import app.ui.commands.SetPlayer2Cmd;
 
@@ -77,10 +77,9 @@ public class PlayerPage extends Page {
     }
 
     @Override
-    public MenuOption getCLIMenuOption() {
-        setChoice(ui.getInput());
+    public MenuOption getCLIMenuOption(String input) {
 
-        return switch (choice) {
+        return switch (input) {
             case "1" -> MenuOption.HUMAN;
             case "2" -> MenuOption.BOT;
             default -> MenuOption.INVALID;

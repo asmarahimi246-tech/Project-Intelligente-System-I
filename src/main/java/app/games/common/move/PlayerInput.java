@@ -45,18 +45,4 @@ public class PlayerInput {
             throw new RuntimeException("Game interrupted", e);
         }
     }
-
-    /**
-     * Waits for a name
-     * 
-     * @return the name
-     */
-    public String awaitName() {
-        try {
-            return names.take();
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new RuntimeException("Game interrupted", e);
-        }
-    }
 }

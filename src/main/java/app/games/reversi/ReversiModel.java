@@ -25,4 +25,9 @@ public class ReversiModel extends GameModel {
     protected boolean isWinningMove(char symbol) {
         return false;
     }
+
+    @Override
+    public GameResult checkGameResult() {
+        return null;
+    }
 }

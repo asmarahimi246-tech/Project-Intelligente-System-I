@@ -125,6 +125,8 @@ public abstract class GameModel {
         this.result = result;
     }
 
+    public abstract GameResult checkGameResult();
+
     /**
      * Swaps symbols
      */

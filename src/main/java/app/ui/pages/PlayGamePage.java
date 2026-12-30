@@ -2,28 +2,34 @@ package app.ui.pages;
 
 import app.games.common.game.Game;
 import app.games.common.game.GameView;
-import app.games.common.move.Move;
-import app.games.common.move.PlayerInput;
+
+import app.games.common.move.*;
+import app.games.common.player.Player;
+
 import app.ui.DisplayManager;
-import app.ui.UI;
-import app.ui.commands.MenuOption;
+import app.ui.gamedisplay.*;
+
+import app.ui.types.*;
+
+import app.ui.menus.MenuOption;
 import app.ui.commands.SetMoveCmd;
-import app.ui.commands.SetPlayerNameCmd;
 
 import javax.swing.JPanel;
 import java.util.function.Consumer;
 
+import static app.games.common.game.GameState.*;
+
 /**
  * A page to play the game on
  */
-public class GamePage extends Page {
+public class PlayGamePage extends Page {
     private final DisplayManager display;
+    private GameDisplay gameDisplay;
     private Game game;
-    private boolean gameStarted;
-    private Move move;
     private Thread gameThread;
     private PlayerInput playerInput;
     private GameView view;
+    private boolean closed = false;
 
     /**
      * Makes a page to play the game on
@@ -33,15 +39,19 @@ public class GamePage extends Page {
      * @param display the display manager
      * @param playerInput the player input
      */
-    public GamePage(UI ui,
-                    Game game,
-                    DisplayManager display,
-                    PlayerInput playerInput) {
+    public PlayGamePage(UI ui,
+                        Game game,
+                        DisplayManager display,
+                        PlayerInput playerInput) {
         super(ui);
         this.display = display;
         this.game = game;
         this.view = game.getView();
         this.playerInput = playerInput;
+
+        if (ui instanceof CLI) {
+            view.setDisplay(new CLIDisplay());
+        }
 
         registerCommands();
     }
@@ -50,20 +60,48 @@ public class GamePage extends Page {
      * Starts the game
      */
     private void startGame() {
-        if(!gameStarted) {
+
+        if (game.getState() == READY) {
+
             gameThread = new Thread(game);
             gameThread.start();
-            gameStarted = true;
+        }
+    }
+
+    private void closeGame() {
+
+        if (closed) {
+            return;
+        }
+
+        closed = true;
+
+        game.stop();
+
+        if (gameThread != null) {
+            gameThread.interrupt();
+        }
+    }
+
+    private void checkGameThread() {
+
+        if (gameThread != null && !gameThread.isAlive()) {
+            closeGame();
         }
     }
 
     @Override
     public JPanel createGUI(Consumer<MenuOption> dispatch) {
+
+        JPanel panel = new JPanel();
+
+        // create board, labels, buttons etc
+
+//        view.setDisplay(new GUIDisplay(/*insert components here*/));
+
         startGame();
-        return null;
-        // game buttons etc go here
-        // GameView will need to use SwingUtilities.invokeLater()
-        // when updating the GUI from the game thread.
+
+        return panel;
     }
 
     @Override
@@ -80,8 +118,9 @@ public class GamePage extends Page {
     @Override
     public MenuOption getCLIMenuOption() {
 
-        while (true) {
-            String input = ui.getInput().trim();
+        while (game.getState() == IN_PROGRESS) {
+
+            input = input.trim();
 
             // Check for move input
             if (input.startsWith("move") ||
@@ -104,7 +143,9 @@ public class GamePage extends Page {
                     submitMove(tile);
 
                 } catch (NumberFormatException e) {
-                    System.out.println("Invalid move format. Try again.");
+                    System.out.println(
+                            "Invalid move format. Try again. Example: move 2"
+                    );
                 }
 
                 continue;
@@ -162,5 +203,16 @@ public class GamePage extends Page {
 //        addCommand(MenuOption.FORFEIT,
 //                new ForfeitCmd());
     }
+
+    @Override
+    public void onExit() {
+
+        closeGame();
+    }
+
+    /**
+     * Sets the name of the players
+     */
+
 
 }

@@ -6,6 +6,8 @@ import com.formdev.flatlaf.intellijthemes.FlatCarbonIJTheme;
 import com.formdev.flatlaf.intellijthemes.FlatCobalt2IJTheme;
 
 import java.awt.*;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 
 import javax.swing.*;
 
@@ -38,6 +40,14 @@ public class MainFrame {
         frame.setSize(600, 600);
         frame.setLocationRelativeTo(null);
         frame.setLayout(new GridBagLayout());
+
+        frame.addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent e) {
+                int size = Math.max(frame.getWidth(), frame.getHeight());
+                frame.setSize(size, size);
+            }
+        });
 
         createMenuBar();
 

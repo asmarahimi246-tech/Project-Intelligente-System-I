@@ -1,4 +1,4 @@
-package app.ui;
+package app.ui.types;
 
 import java.util.Scanner;
 
