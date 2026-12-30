@@ -121,7 +121,6 @@ public class Client {
      */
     public ServerMessage getSvrMessageBySubTypeAndOptionalAddon(MessageSubtype subtype, MessageAddon addon, long timeout) throws TimeLimitExceededException {
         ServerMessage toReturn = null;
-
         long deadline = System.currentTimeMillis() + timeout;
 
         try {
@@ -147,7 +146,6 @@ public class Client {
                             }
                         }
                     }
-
                     Long remaining = deadline - System.currentTimeMillis();
 
                     // wait for the listener to receive a message
@@ -194,9 +192,7 @@ public class Client {
         ServerMessage msg;
         try {
             msg = getSvrMessageBySubTypeAndOptionalAddon(MessageSubtype.PLAYERLIST, null, Integer.MAX_VALUE);
-            
             ArrayList<String> playerlist = msg.getListDetails();
-
             NameGenerator nameGenerator = new NameGenerator();
             name = nameGenerator.getName();
 
@@ -252,11 +248,7 @@ public class Client {
                     "Connection lost"
             );
         }
-
-        ArrayList<String> players = new ArrayList<>(
-                message.getListDetails()
-        );
-
+        ArrayList<String> players = new ArrayList<>(message.getListDetails());
         players.removeIf(player -> player.isBlank() || player.equalsIgnoreCase(name));
         return players;
     }
