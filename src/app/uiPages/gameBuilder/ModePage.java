@@ -13,6 +13,8 @@ import app.uiPages.context.widgets.Button;
 import app.uiPages.context.widgets.OptionMenu;
 import app.util.ScannerSingleton;
 import app.util.cliInputFields.CLIIntegerField;
+import app.network.Client;
+import app.network.Session;
 
 /**
  * ModePage
@@ -76,29 +78,28 @@ public class ModePage<G extends Game, B extends GameBuilder<G, B>> extends Page 
 
     @Override
     public void createSwingUi() {
-        // make buttons
-        ArrayList<Button> options = new ArrayList<Button>();
+        ArrayList<Button> options = new ArrayList<>();
+        Client client = Session.client();
 
-        // local mode button
-        Button localButton = new Button(event -> {
-            builder.setMode(GameMode.LOCAL); 
-            continueToPlayerPage();}
-            , "Local game");
-        options.add(localButton);
+        if (client != null && client.connected()) {
+            Button onlineButton = new Button(event -> {
+                Page page = new BasePage(new LobbyPage<>(builder, client));
+                PageManager.getInstance().setCurrentPage(page);
+            }, "Online game");
+            options.add(onlineButton);
 
-        // online mode button
-        Button onlineButton = new Button(event -> {
-            builder.setMode(GameMode.ONLINE);
-            continueToPlayerPage();}
-            , "Online game");
-        options.add(onlineButton);
-
-        // tournament mode button
-        Button tournamentButton = new Button(event -> {
-            builder.setMode(GameMode.TOURNAMENT);
-            continueToPlayerPage();}
-            , "Tournament");
-        options.add(tournamentButton);
+            Button tournamentButton = new Button(event -> {
+                builder.setMode(GameMode.TOURNAMENT);
+                continueToPlayerPage();
+            }, "Tournament mode");
+            options.add(tournamentButton);
+        } else {
+            Button offlineButton = new Button(event -> {
+                builder.setMode(GameMode.LOCAL);
+                continueToPlayerPage();
+            }, "Offline game");
+            options.add(offlineButton);
+        }
 
         // make menu
         OptionMenu menu = new OptionMenu(options, "=== " + builder.toString() + ": Mode Selection ===");

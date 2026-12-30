@@ -15,6 +15,7 @@ import app.network.Client;
 import app.uiPages.context.Page;
 import app.util.Config;
 import app.util.Logger;
+import app.network.Session;
 
 /**
  * <pre>
@@ -50,6 +51,8 @@ public abstract class GameBuilder<G extends Game, B extends GameBuilder<G, B>> {
     protected ArrayList<PlayerOption<? extends Player>> players = new ArrayList<PlayerOption<? extends Player>>();
     /** A client */
     protected Client client;
+
+    private boolean challengeMatch;
     /** Game Name */
     protected String gameName;
     /** Game Page */
@@ -198,12 +201,47 @@ public abstract class GameBuilder<G extends Game, B extends GameBuilder<G, B>> {
      */
     public abstract void close();
 
+    protected void closeOwnedClient() {
+        if (client != null && client != Session.client()) {
+            client.close();
+        }
+    }
+
+    public String getGameName() {
+        return gameName;
+    }
+
+    public void useChallengeClient(Client sessionClient) {
+        this.client = sessionClient;
+        this.challengeMatch = true;
+    }
+
+    public boolean isChallengeMatch() {
+        return challengeMatch;
+    }
+
+    public void abandonChallenge() {
+        if (challengeMatch) {
+            Session.logout(client);
+        }
+    }
+
     /**
      * Does preperation before building a game
      * 
      * @return self
      */
     public B prepare() {
+        if (challengeMatch) {
+            return self();
+        }
+
+        Client sessionClient = Session.client();
+
+        if (mode == GameMode.TOURNAMENT && sessionClient != null && sessionClient.connected()) {
+            client = sessionClient;
+            return self();
+        }
 
         if (mode != GameMode.LOCAL) {
             try {

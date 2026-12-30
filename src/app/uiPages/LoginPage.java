@@ -12,10 +12,12 @@ import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.SwingWorker;
 
+import app.App;
 import app.network.Client;
 import app.network.Session;
 import app.uiPages.context.Page;
 import app.uiPages.context.PageManager;
+import app.uiPages.context.widgets.Button;
 import app.util.Config;
 
 public class LoginPage extends Page {
@@ -77,20 +79,20 @@ public class LoginPage extends Page {
 
         panel.add(statusLabel);
 
-        // Online button
-        onlineButton = new JButton("Log in and play online");
+        onlineButton = new Button(event -> login(), "Play online");
+        onlineButton.setFont(Config.MEDIUM_FONT.deriveFont(14f));
         onlineButton.setBackground(Config.ACCENT_COLOR);
-
-        onlineButton.addActionListener(event -> {login();});
-
+        onlineButton.setForeground(Config.BACKGROUND_COLOR);
         panel.add(onlineButton);
 
-        // Offline button
-        offlineButton = new JButton("Play offline");
-
-        offlineButton.addActionListener(event -> {playOffline();
-        });
+        offlineButton = new Button(event -> playOffline(), "Play offline");
+        offlineButton.setFont(onlineButton.getFont());
         panel.add(offlineButton);
+
+        Button exitButton = new Button(event -> App.close(), "Exit");
+        exitButton.setFont(onlineButton.getFont());
+        panel.add(exitButton);
+
         add(panel);
     }
 

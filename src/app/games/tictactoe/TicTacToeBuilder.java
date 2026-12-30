@@ -117,9 +117,7 @@ public class TicTacToeBuilder extends GameBuilder<TicTacToeGame,TicTacToeBuilder
     @Override 
     public void close() {
         if (mode == GameMode.ONLINE || mode == GameMode.TOURNAMENT) {
-            if (client != null) {
-                client.close();
-            }
+            closeOwnedClient();
         }
     }
 
@@ -164,7 +162,9 @@ public class TicTacToeBuilder extends GameBuilder<TicTacToeGame,TicTacToeBuilder
                                 .orElseThrow(() -> new IlligalPlayerOptionException("An online game needs an online opponent"));
 
         // set logical display name
-        online.setName("you");
+        if (mode != GameMode.TOURNAMENT) {
+            online.setName("you");
+        }
         
         // wait for match
         try {

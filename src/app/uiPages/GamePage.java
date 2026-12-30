@@ -180,7 +180,7 @@ public class GamePage<G extends Game, B extends GameBuilder<G, B>> extends Page 
         if (game != null) {
             game.close();
         }
-        if (builder != null) {
+        if (builder != null && !builder.isChallengeMatch()) {
             builder.close();
         }
     }
